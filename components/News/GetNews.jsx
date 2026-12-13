@@ -2,308 +2,274 @@ import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 
-// ================= MENU =================
-const menuItems = [
-  { id: 1, name: "আন্তর্জাতিক", slug: "international", api: "international" },
-  { id: 2, name: "জাতীয়", slug: "national", api: "national" },
-  { id: 3, name: "প্রেসক্লাব", slug: "pressclub", api: "pressclub" },
-  { id: 4, name: "রাজনীতি", slug: "politics", api: "politics" },
-  { id: 5, name: "অর্থনীতি", slug: "economy", api: "economy" },
-  { id: 6, name: "খেলা", slug: "sports", api: "sports" },
-  { id: 7, name: "বিনোদন", slug: "entertainment", api: "entertainment" },
-  { id: 8, name: "লাইফস্টাইল", slug: "lifestyle", api: "lifestyle" },
-];
+const PLACEHOLDER = "https://placehold.co/600x400/png";
 
-// ================= FETCH ALL NEWS =================
-async function fetchNews() {
+// ================= FETCH =================
+async function getNews(path) {
   try {
-    const res = await fetch(`${base_api_url}/api/news`, {
-      cache: "no-store",
-    });
-
+    const res = await fetch(`${base_api_url}${path}`, { cache: "no-store" });
+    if (!res.ok) return [];
     const data = await res.json();
-    return data?.news || [];
+    return Array.isArray(data?.news) ? data.news.filter(Boolean) : [];
   } catch (error) {
     console.log(error);
     return [];
   }
 }
 
-// ================= FETCH CATEGORY NEWS =================
-async function getCategoryNews(category) {
-  try {
-    const res = await fetch(
-      `${base_api_url}/api/news/category?category=${encodeURIComponent(
-        category
-      )}`,
-      {
-        cache: "no-store",
-      }
-    );
+const getCategory = (category) =>
+  getNews(`/api/news/category?category=${encodeURIComponent(category)}`);
 
-    const data = await res.json();
-    return data?.news || [];
-  } catch (error) {
-    console.log(error);
-    return [];
-  }
-}
-
-// ================= IMAGE FIX =================
+// ================= HELPERS =================
 const getImage = (img) => {
-  if (!img) return "https://placehold.co/600x400/png";
-
-  if (typeof img === "string") {
-    return img.startsWith("http") ? img : `${base_api_url}/${img}`;
-  }
-
-  if (Array.isArray(img)) {
-    const first = img[0];
-
-    if (!first) return "https://placehold.co/600x400/png";
-
-    return first.startsWith("http")
+  const first = Array.isArray(img) ? img[0] : img;
+  const path =
+    typeof first === "string"
       ? first
-      : `${base_api_url}/${first}`;
-  }
-
-  if (typeof img === "object") {
-    const imagePath =
-      img?.url ||
-      img?.secure_url ||
-      img?.image ||
-      img?.imageUrl ||
-      img?.thumbnail ||
-      img?.path;
-
-    if (!imagePath) return "https://placehold.co/600x400/png";
-
-    return imagePath.startsWith("http")
-      ? imagePath
-      : `${base_api_url}/${imagePath}`;
-  }
-
-  return "https://placehold.co/600x400/png";
+      : first?.url || first?.secure_url || first?.image || first?.imageUrl || first?.thumbnail || first?.path;
+  if (!path) return PLACEHOLDER;
+  if (typeof path !== "string") return PLACEHOLDER;
+  return path.startsWith("http") ? path : `${base_api_url}/${path.replace(/^\/+/, "")}`;
 };
 
-// ================= CLEAN TEXT =================
-const cleanText = (html) => {
-  if (!html) return "";
-  return html.replace(/<[^>]*>?/gm, "");
+const cleanText = (html) =>
+  typeof html === "string" ? html.replace(/<[^>]*>?/gm, "").replace(/&nbsp;/g, " ") : "";
+
+const formatDate = (value) => {
+  const d = new Date(value);
+  if (!value || Number.isNaN(d.getTime())) return "";
+  return d.toLocaleDateString("bn-BD", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Dhaka",
+  });
 };
 
-// ================= HERO SIDE CARD =================
-const HeroSideCard = ({ item }) => {
-  return (
-    <Link
-      href={`/news/${item?.slug || item?._id}`}
-      className="group block border-b border-gray-200 py-3 last:border-none"
-    >
-      <h3 className="text-[17px] leading-[28px] font-bold text-[#111] group-hover:text-[#BB131A] duration-300 line-clamp-2 break-words">
-        {item?.title}
-      </h3>
-    </Link>
-  );
-};
+const href = (item) => `/news/${item?.slug || item?._id}`;
 
-// ================= SMALL CARD =================
-const SmallCard = ({ item }) => {
-  return (
-    <Link
-      href={`/news/${item?.slug || item?._id}`}
-      className="group block"
-    >
-      <div className="relative w-full h-[190px] overflow-hidden border border-gray-200">
-        <Image
-          src={getImage(item?.image)}
-          alt={item?.title || "news"}
-          fill
-          unoptimized
-          className="object-cover group-hover:scale-105 duration-500"
-        />
-      </div>
+// ================= SMALL PARTS =================
+const Thumb = ({ item, className }) => (
+  <div className={`relative shrink-0 overflow-hidden bg-gray-100 ${className}`}>
+    <Image
+      src={getImage(item?.image)}
+      alt={item?.title || "news"}
+      fill
+      unoptimized
+      className="object-cover duration-500 group-hover:scale-105"
+    />
+  </div>
+);
 
-      <h3 className="text-[20px] leading-[30px] font-bold text-[#111] mt-4 group-hover:text-[#BB131A] duration-300 line-clamp-2 break-words">
-        {item?.title}
-      </h3>
-    </Link>
-  );
-};
+const Title = ({ children, className = "text-[17px] leading-7" }) => (
+  <h3 className={`font-bold text-[#111] break-words duration-300 group-hover:text-[#BB131A] ${className}`}>
+    {children}
+  </h3>
+);
 
-// ================= LIST CARD =================
-const ListCard = ({ item }) => {
-  return (
-    <Link
-      href={`/news/${item?.slug || item?._id}`}
-      className="block border-b border-gray-200 py-3 group last:border-none"
-    >
-      <h3 className="text-[16px] leading-[26px] font-semibold text-[#111] group-hover:text-[#BB131A] duration-300 line-clamp-2 break-words">
-        {item?.title}
-      </h3>
-    </Link>
-  );
-};
-
-// ================= CATEGORY SECTION =================
-const CategorySection = ({ title, news }) => {
-  if (!news || news.length === 0) return null;
-
-  return (
-     <section className="mt-14">
-
-  {/* TITLE */}
-  <div className="flex items-center justify-between border-b-[2px] border-[#BB131A] pb-2 mb-6">
-    <h2 className="text-[32px] font-black text-[#BB131A] tracking-tight">
-      {title}
+const Heading = ({ title, slug, right }) => (
+  <div className={`border-t-2 border-gray-400 pt-2 mb-4 flex ${right ? "justify-end" : ""}`}>
+    <h2 className="text-[22px] font-black text-[#111]">
+      {slug ? <Link href={`/category/${slug}`} className="hover:text-[#BB131A]">{title}</Link> : title}
     </h2>
-
-    <button className="text-[#BB131A] text-[16px] font-bold">
-      আরও ›
-    </button>
   </div>
+);
 
-  {/* 12 NEWS GRID */}
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-
-    {news?.slice(0, 12)?.map((item, index) => (
-      <Link
-        key={index}
-        href={`/news/${item?.slug || item?._id}`}
-        className="group block"
-      >
-
-        {/* IMAGE */}
-        <div className="relative w-full h-[180px] overflow-hidden  bg-gray-100">
-          <Image
-            src={getImage(item?.image)}
-            alt={item?.title || "news"}
-            fill
-            unoptimized
-            className="object-cover group-hover:scale-105 duration-500"
-          />
-        </div>
-
-        {/* TITLE */}
-        <h3 className="text-[20px] leading-[30px] font-bold text-[#111] mt-3 group-hover:text-[#BB131A] duration-300 line-clamp-2 break-words">
-          {item?.title}
-        </h3>
-
-      </Link>
-    ))}
-
+const AdBox = ({ className }) => (
+  <div className={`border border-gray-300 flex items-center justify-center text-gray-400 ${className}`}>
+    বিজ্ঞাপন
   </div>
+);
 
-</section>
-
-
-  );
-};
+const ExcerptCard = ({ item }) => (
+  <Link href={href(item)} className="group block">
+    <Thumb item={item} className="w-full aspect-[16/9]" />
+    <Title className="mt-3 text-[19px] leading-8 line-clamp-2">{item.title}</Title>
+    <p className="mt-2 text-[15px] leading-6 text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
+    {item.date && <p className="mt-2 text-[13px] text-gray-500">{formatDate(item.date)}</p>}
+  </Link>
+);
 
 // ================= MAIN PAGE =================
 const HomePage = async () => {
-  const allNews = await fetchNews();
+  const [all, national, entertainment, politics, sports, international, economy, pressclub, lifestyle] =
+    await Promise.all([
+      getNews("/api/news"),
+      ...["national", "entertainment", "politics", "sports", "international", "economy", "pressclub", "lifestyle"].map(getCategory),
+    ]);
 
-  const categoryNews = await Promise.all(
-    menuItems.map(async (item) => {
-      const news = await getCategoryNews(item.api);
-
-      return {
-        ...item,
-        news,
-      };
-    })
-  );
-
-  const hero = allNews?.[0];
-  const latestNews = allNews?.slice(1, 8);
+  const hero = all[0];
 
   return (
-    <main className="min-h-screen">
-      <div className="max-w-[1280px] mx-auto px-4 py-5">
-
-        {/* HERO SECTION */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12">
-
-          {/* LEFT HERO */}
-          <div className="lg:col-span-6">
-            <Link
-              href={`/news/${hero?.slug || hero?._id}`}
-              className="group block"
-            >
-              <div className="relative w-full h-[420px] overflow-hidden border border-gray-200">
-                <Image
-                  src={getImage(hero?.image)}
-                  alt={hero?.title || "news"}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-cover object-center group-hover:scale-105 duration-700"
-                />
-              </div>
-
-              <h1 className="text-[38px] leading-[50px] font-black text-[#111] mt-4 group-hover:text-[#BB131A] duration-300 line-clamp-3 break-words">
-                {hero?.title}
-              </h1>
-
-              <p className="text-[17px] leading-[30px] text-gray-700 mt-4 line-clamp-3 break-words">
-                {cleanText(hero?.description)}
-              </p>
+    <main className="min-h-screen bg-white">
+      <div className="max-w-[1400px] mx-auto px-4 py-5">
+        {/* 1. HERO */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {hero && (
+            <Link href={href(hero)} className="group block lg:col-span-5">
+              <Thumb item={hero} className="w-full aspect-[16/10]" />
+              <Title className="mt-4 text-[26px] leading-10 lg:text-[32px] lg:leading-[46px] line-clamp-3">{hero.title}</Title>
+              <p className="mt-2 text-[16px] leading-7 text-gray-700 line-clamp-2">{cleanText(hero.description)}</p>
             </Link>
-          </div>
+          )}
 
-          {/* MIDDLE NEWS */}
-          <div className="lg:col-span-3 flex flex-col gap-6">
-            {latestNews?.slice(0, 2)?.map((item, i) => (
-              <Link
-                key={i}
-                href={`/news/${item?.slug || item?._id}`}
-                className="group block  pb-3"
-              >
-                <div className="relative w-full h-[180px] overflow-hidden">
-                  <Image
-                    src={getImage(item?.image)}
-                    alt={item?.title || "news"}
-                    fill
-                    unoptimized
-                    className="object-cover group-hover:scale-105 duration-500"
-                  />
-                </div>
-
-                <h3 className="text-[20px] leading-[30px] font-bold text-[#111] mt-3 px-3 group-hover:text-[#BB131A] duration-300 line-clamp-2">
-                  {item?.title}
-                </h3>
+          <div className="lg:col-span-4 divide-y divide-gray-200 lg:border-r lg:border-gray-200 lg:pr-6">
+            {all.slice(1, 4).map((item, i) => (
+              <Link key={item._id || i} href={href(item)} className="group flex gap-4 py-4 first:pt-0">
+                <Thumb item={item} className="w-[44%] aspect-[4/3]" />
+                <Title className="self-center text-[18px] leading-8 line-clamp-4">{item.title}</Title>
               </Link>
             ))}
           </div>
 
-          {/* RIGHT SIDE */}
-          <div className="lg:col-span-3">
-            <div className="border border-gray-200">
+          <AdBox className="lg:col-span-3 min-h-[280px]" />
+        </section>
 
-              <div className="bg-[#BB131A] text-white text-center py-2 text-[18px] font-bold">
-                সর্বশেষ
-              </div>
+        {/* 2. BANNER AD */}
+        <AdBox className="my-8 h-[180px] w-full" />
 
-              <div className="px-4 py-2">
-                {latestNews?.slice(2, 8)?.map((item, i) => (
-                  <HeroSideCard item={item} key={i} />
-                ))}
-              </div>
-
+        {/* 3. সারাদেশ + বিনোদন */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+          <div className="lg:col-span-7 lg:border-r lg:border-gray-200 lg:pr-6">
+            <Heading title="সারাদেশ" slug="national" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {national.slice(0, 6).map((item, i) => (
+                <Link key={item._id || i} href={href(item)} className="group flex gap-3">
+                  <Thumb item={item} className="w-[96px] h-[80px]" />
+                  <Title className="text-[15px] leading-6 line-clamp-3">{item.title}</Title>
+                </Link>
+              ))}
             </div>
           </div>
 
+          <div className="lg:col-span-5">
+            <Heading title="বিনোদন" slug="entertainment" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {entertainment.slice(0, 3).map((item, i) => (
+                <Link key={item._id || i} href={href(item)} className="group block">
+                  <Thumb item={item} className="w-full aspect-square" />
+                  <Title className="mt-2 text-[16px] leading-6 line-clamp-2">{item.title}</Title>
+                </Link>
+              ))}
+            </div>
+          </div>
         </section>
 
-        {/* CATEGORY SECTION */}
-        {categoryNews.map((category) => (
-          <CategorySection
-            key={category.id}
-            title={category.name}
-            news={category.news}
-          />
-        ))}
+        {/* 4. রাজনীতি + খেলাধুলা + আন্তর্জাতিক */}
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+          <div className="lg:col-span-7">
+            <Heading title="রাজনীতি" slug="politics" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="flex flex-col gap-4">
+                {politics.slice(2, 6).map((item, i) => (
+                  <Link key={item._id || i} href={href(item)} className="group flex flex-1 items-center border border-gray-300 p-3">
+                    <Title className="line-clamp-3">{item.title}</Title>
+                  </Link>
+                ))}
+              </div>
+              <div className="md:col-span-2 grid grid-rows-2 gap-4">
+                {politics.slice(0, 2).map((item, i) => (
+                  <Link key={item._id || i} href={href(item)} className="group relative block min-h-[240px] overflow-hidden">
+                    <Thumb item={item} className="!absolute inset-0" />
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
+                      <h3 className="text-center text-white font-bold text-[20px] leading-8 line-clamp-2">{item.title}</h3>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
 
+          <div className="lg:col-span-2">
+            <Heading title="খেলাধুলা" slug="sports" />
+            <div className="flex flex-col gap-4">
+              {sports.slice(0, 3).map((item, i) => (
+                <Link key={item._id || i} href={href(item)} className="group block">
+                  <Thumb item={item} className="w-full aspect-[16/10]" />
+                  <Title className="mt-2 text-[15px] leading-6 line-clamp-2">{item.title}</Title>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-3">
+            <Heading title="আন্তর্জাতিক" slug="international" right />
+            <div className="divide-y divide-gray-200">
+              {international.slice(0, 4).map((item, i) => (
+                <Link key={item._id || i} href={href(item)} className="group flex justify-between gap-3 py-4 first:pt-0">
+                  <Title className="line-clamp-3">{item.title}</Title>
+                  <Thumb item={item} className="w-[100px] h-[100px]" />
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 5. অর্থনীতি + AD */}
+        <section className="mb-8">
+          <Heading title="বাণিজ্য-অর্থনীতি" slug="economy" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {economy.slice(0, 3).map((item, i) => (
+              <ExcerptCard key={item._id || i} item={item} />
+            ))}
+            <AdBox className="min-h-[280px] lg:col-start-4" />
+          </div>
+        </section>
+      </div>
+
+      {/* 6. TINTED BAND (full width) */}
+      <div className="bg-[#eef8f7] py-6">
+        <div className="max-w-[1400px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="lg:col-span-6">
+            <Heading title="প্রেসক্লাব" slug="pressclub" />
+            <div className="flex flex-col gap-5">
+              {pressclub.slice(0, 3).map((item, i) => (
+                <Link key={item._id || i} href={href(item)} className="group flex gap-4">
+                  <Thumb item={item} className="w-[36%] aspect-[16/10]" />
+                  <div>
+                    <Title className="text-[19px] leading-8 line-clamp-2">{item.title}</Title>
+                    <p className="mt-1 text-[14px] leading-6 text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6">
+            <Heading title="লাইফস্টাইল" slug="lifestyle" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="divide-y divide-gray-200">
+                {lifestyle.slice(1, 5).map((item, i) => (
+                  <Link key={item._id || i} href={href(item)} className="group flex justify-between gap-3 py-4 first:pt-0">
+                    <div>
+                      {item.writerName && <p className="text-[16px] font-bold text-blue-600">{item.writerName}</p>}
+                      <Title className="text-[16px] leading-7 line-clamp-2">{item.title}</Title>
+                    </div>
+                    <Thumb item={item} className="w-[76px] h-[76px]" />
+                  </Link>
+                ))}
+              </div>
+              {lifestyle[0] && (
+                <Link href={href(lifestyle[0])} className="group relative block min-h-[420px] overflow-hidden">
+                  <Thumb item={lifestyle[0]} className="!absolute inset-0" />
+                  <h3 className="absolute inset-x-4 bottom-4 bg-black/60 p-3 text-center text-[18px] font-bold text-white line-clamp-2">
+                    {lifestyle[0].title}
+                  </h3>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 7. BOTTOM GRID */}
+      <div className="max-w-[1400px] mx-auto px-4 py-8">
+        <Heading title="আরও খবর" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {all.slice(4, 12).map((item, i) => (
+            <ExcerptCard key={item._id || i} item={item} />
+          ))}
+        </div>
       </div>
     </main>
   );

@@ -2,239 +2,246 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { FaSearch, FaBars, FaTimes } from "react-icons/fa";
-
+import { useRouter } from "next/navigation";
+import { FaBars, FaTimes, FaFacebookF, FaYoutube, FaInstagram } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
+import { FiSearch } from "react-icons/fi";
 import logo from "../images/Sobdopoth-News.png";
-import logotwo from "../images/Sobdopoth.png";
+
+const API = "http://localhost:5000";
+
+const menuItems = [
+  { name: "জাতীয়", slug: "national" },
+  { name: "আন্তর্জাতিক", slug: "international" },
+  { name: "পল্লী বাংলা", slug: "country" },
+  { name: "বাণিজ্য-অর্থনীতি", slug: "economy" },
+  { name: "উন্নয়ন", slug: "development" },
+  { name: "রাজনীতি", slug: "politics" },
+  { name: "খেলা", slug: "sports" },
+  { name: "শিল্প সংস্কৃতি", slug: "culture" },
+  { name: "মতামত", slug: "opinion" },
+  { name: "লাইফস্টাইল", slug: "lifestyle" },
+];
+
+// নিজের পেজের লিংক বসান
+const socials = [
+  { label: "Facebook", href: "https://facebook.com", Icon: FaFacebookF, bg: "bg-[#1877F2] rounded-full" },
+  { label: "YouTube", href: "https://youtube.com", Icon: FaYoutube, bg: "bg-[#E60000] rounded-full" },
+  { label: "Instagram", href: "https://instagram.com", Icon: FaInstagram, bg: "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] rounded-full" },
+  { label: "X", href: "https://x.com", Icon: FaXTwitter, bg: "bg-white !text-black rounded-full" },
+];
+
+// ইংরেজি ও বাংলা তারিখ (বাংলাদেশের সংশোধিত বাংলা পঞ্জিকা)
+const getDateText = () => {
+  const now = new Date();
+  const [y, m, d] = now
+    .toLocaleDateString("en-CA", { timeZone: "Asia/Dhaka" })
+    .split("-")
+    .map(Number);
+
+  const today = Date.UTC(y, m - 1, d);
+  const startYear = today >= Date.UTC(y, 3, 14) ? y : y - 1;
+  let days = Math.round((today - Date.UTC(startYear, 3, 14)) / 86400000);
+
+  const leap = new Date(Date.UTC(startYear + 1, 1, 29)).getUTCMonth() === 1;
+  const lengths = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, leap ? 30 : 29, 30];
+  const months = ["বৈশাখ", "জ্যৈষ্ঠ", "আষাঢ়", "শ্রাবণ", "ভাদ্র", "আশ্বিন", "কার্তিক", "অগ্রহায়ণ", "পৌষ", "মাঘ", "ফাল্গুন", "চৈত্র"];
+
+  let i = 0;
+  while (days >= lengths[i]) days -= lengths[i++];
+
+  const bn = (n) => n.toLocaleString("bn-BD", { useGrouping: false });
+  const weekday = now.toLocaleDateString("bn-BD", { weekday: "long", timeZone: "Asia/Dhaka" });
+  const month = now.toLocaleDateString("bn-BD", { month: "long", timeZone: "Asia/Dhaka" });
+
+  return `${weekday}, ${bn(d)} ${month}, ${bn(y)}, ${bn(days + 1)} ${months[i]}, ${bn(startYear - 593)}`;
+};
 
 const Header = () => {
-  const [open, setOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const router = useRouter();
   const [date, setDate] = useState("");
-
-  const menuItems = [
-    { id: 1, name: "আন্তর্জাতিক", slug: "international" },
-    { id: 2, name: "জাতীয়", slug: "national" },
-    { id: 3, name: "প্রেসক্লাব", slug: "pressclub" },
-    { id: 4, name: "রাজনীতি", slug: "politics" },
-    { id: 5, name: "অর্থনীতি", slug: "economy" },
-    { id: 6, name: "খেলা", slug: "sports" },
-    { id: 7, name: "বিনোদন", slug: "entertainment" },
-    { id: 8, name: "লাইফস্টাইল", slug: "lifestyle" },
-  ];
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState([]);
+  const [featured, setFeatured] = useState([]);
 
   useEffect(() => {
-    const updateDate = () => {
-      const now = new Date();
-
-      const formatted = now.toLocaleDateString("bn-BD", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-
-      setDate(formatted);
-    };
-
-    updateDate();
-
-    const interval = setInterval(updateDate, 60000);
-
+    setDate(getDateText());
+    const interval = setInterval(() => setDate(getDateText()), 60000);
     return () => clearInterval(interval);
   }, []);
 
-  const closeMenus = () => {
-    setOpen(false);
+  // উপরের ডান পাশের ২টি খবর
+  useEffect(() => {
+    fetch(`${API}/api/news?limit=2`)
+      .then((res) => res.json())
+      .then((data) => setFeatured((data.news || []).slice(0, 2)))
+      .catch(() => setFeatured([]));
+  }, []);
+
+  useEffect(() => {
+    if (!search.trim()) {
+      setResults([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`${API}/api/news/search?q=${encodeURIComponent(search)}`, {
+          signal: controller.signal,
+        });
+        const data = await res.json();
+        setResults(data.news || []);
+      } catch (error) {
+        if (error.name !== "AbortError") setResults([]);
+      }
+    }, 300);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [search]);
+
+  const closeAll = () => {
+    setMenuOpen(false);
     setSearchOpen(false);
+    setSearch("");
+    setResults([]);
   };
 
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (!search.trim()) return;
+    router.push(`/search?q=${encodeURIComponent(search)}`);
+    closeAll();
+  };
+
+  const cards = [0, 1].map((i) => featured[i]);
+
   return (
-    <header className="w-full font-sans">
-
-      {/* TOP AREA */}
-      <div className="bg-[#f5f5f5] w-full border-b border-gray-300">
-        <div className="max-w-[1800px] mx-auto px-4 py-3">
-
-          <div className="flex flex-col items-center justify-center">
-
-            <Link href="/" onClick={closeMenus}>
-              <img
-                src={logo.src}
-                alt="logo"
-                className="w-[180px] md:w-[230px] lg:w-[250px]"
-              />
+    <header className="w-full font-sans text-black">
+      {/* TOP HEADER */}
+      <div className="bg-[#EFF7FD] border-t border-gray-300">
+        <div className="max-w-[1400px] mx-auto px-4 py-4 lg:py-5 flex justify-between gap-8">
+          {/* বাম পাশ: তারিখ + লোগো */}
+          <div className="flex flex-col items-center lg:items-start w-full lg:w-auto">
+            <p className="text-[15px] min-h-[23px] mb-4 lg:mb-7 text-center">{date}</p>
+            <Link href="/" onClick={closeAll}>
+              <img src={logo.src} alt="Sobdopoth News" className="w-[260px] lg:w-[310px] xl:w-[390px]" />
             </Link>
-
-            <p className="text-[13px] md:text-[14px] text-gray-700 mt-1 font-medium text-center">
-              {date}
-            </p>
-
           </div>
 
+          {/* ডান পাশ: সোশ্যাল + খবর */}
+          <div className="hidden lg:flex flex-col items-end">
+            <div className="flex gap-3 mb-3">
+              {socials.map(({ label, href, Icon, bg }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className={`w-6 h-6 flex items-center justify-center text-white text-[13px] ${bg}`}
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+
+            <div className="flex divide-x divide-gray-400 mt-10">
+              {cards.map((item, i) => (
+                <Link
+                  key={item?._id || i}
+                  href={item ? `/news/${item.slug}` : "/"}
+                  className="flex items-center gap-2.5 w-[280px] xl:w-[350px] pr-4 last:pr-0 last:pl-5 group"
+                >
+                  <div className="w-[105px] h-[90px] xl:w-[130px] xl:h-[100px] shrink-0 border border-gray-500 overflow-hidden">
+                    {item?.image && (
+                      <img src={item.image} alt="" className="w-full h-full object-cover" />
+                    )}
+                  </div>
+                  <h3 className="text-[15px] xl:text-[17px] font-semibold leading-snug line-clamp-3 group-hover:text-[#CE2028]">
+                    {item?.title || "সর্বশেষ খবরের শিরোনাম"}
+                  </h3>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 
       {/* NAVBAR */}
-      <div className="w-full bg-[#BB131A] relative shadow-md z-50">
+      <nav className="relative z-50 bg-[#E8E8E8] border-b border-gray-300 shadow-[0_-3px_8px_rgba(0,0,0,0.08)]">
+        <div className="max-w-[1400px] mx-auto px-4 h-[54px] flex items-center justify-between gap-4">
+          <ul className="hidden lg:flex flex-1 items-center justify-between divide-x divide-gray-500 whitespace-nowrap text-[14px] xl:text-[17px] font-semibold">
+            {menuItems.map((item) => (
+              <li key={item.slug} className="flex-auto text-center first:text-left px-1 xl:px-2 first:pl-0">
+                <Link href={`/news/category/${item.slug}`} className="block leading-[18px] hover:text-[#CE2028]">
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-        <div className="max-w-[1300px] mx-auto px-4">
-
-          <div className="flex items-center justify-between h-[70px]">
-
-            {/* LEFT LOGO */}
-            <div className="flex items-center shrink-0">
-              <Link href="/" onClick={closeMenus}>
-                <img
-                  src={logotwo.src}
-                  alt="logo"
-                  className="w-[55px] md:w-[90px]"
-                />
-              </Link>
-            </div>
-
-            {/* DESKTOP MENU */}
-            <ul className="hidden lg:flex items-center flex-1 justify-center text-white text-[14px] xl:text-[15px] font-medium overflow-x-auto whitespace-nowrap scrollbar-hide">
-
-              {menuItems.map((item, index) => (
-                <li
-                  key={item.id}
-                  className={`px-3 xl:px-4 shrink-0 cursor-pointer hover:text-gray-200 transition-all duration-200 ${
-                    index !== menuItems.length - 1
-                      ? "border-r border-white/40"
-                      : ""
-                  }`}
-                >
-                  <Link href={`/news/category/${item.slug}`}>
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-
-            </ul>
-
-            {/* RIGHT SIDE */}
-            <div className="flex items-center gap-3 text-white shrink-0 relative z-50">
-
-              <button className="bg-black hover:bg-gray-900 text-white text-[13px] px-4 py-[7px] rounded-md font-semibold shadow-md">
-                Live
-              </button>
-
-              {/* DESKTOP SEARCH */}
-              <div className="hidden xl:flex items-center bg-white rounded-full overflow-hidden h-[40px] w-[230px]">
-
-                <input
-                  type="text"
-                  placeholder="খুঁজুন..."
-                  className="w-full h-full px-4 text-black text-[14px] outline-none"
-                />
-
-                <button className="bg-black h-full w-[48px] flex items-center justify-center">
-                  <FaSearch className="text-white" />
-                </button>
-
-              </div>
-
-              {/* TABLET SEARCH */}
-              <button
-                onClick={() => {
-                  setSearchOpen(!searchOpen);
-                  setOpen(false);
-                }}
-                className="xl:hidden"
-              >
-                {searchOpen ? <FaTimes /> : <FaSearch />}
-              </button>
-
-              {/* MOBILE/TABLET MENU */}
-            <button
-  onClick={() => setOpen(!open)}
-  className="hidden lg:flex items-center justify-center"
->
-  {open ? <FaTimes /> : <FaBars />}
-</button>
-
-            </div>
-
+          <div className="flex items-center gap-4 ml-auto">
+            <Link href="/live" className="bg-[#CE2028] hover:bg-[#A8141B] text-white text-[16px] font-semibold px-3.5 py-1 rounded">
+              Live
+            </Link>
+            <button aria-label="সার্চ" onClick={() => { setSearchOpen(!searchOpen); setMenuOpen(false); }} className="text-[23px]">
+              <FiSearch />
+            </button>
+            <button aria-label="মেনু" onClick={() => { setMenuOpen(!menuOpen); setSearchOpen(false); }} className="text-[21px]">
+              {menuOpen ? <FaTimes /> : <FaBars />}
+            </button>
           </div>
-
         </div>
 
         {/* SEARCH PANEL */}
         {searchOpen && (
-          <div className="xl:hidden bg-white px-4 py-4 border-t border-gray-200">
+          <div className="absolute top-full left-0 w-full bg-white border-b shadow-xl">
+            <div className="max-w-[600px] mx-auto p-4">
+              <form onSubmit={handleSearch} className="flex h-[42px] border rounded-full overflow-hidden">
+                <input
+                  autoFocus
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="খুঁজুন..."
+                  className="flex-1 min-w-0 px-4 text-sm outline-none"
+                />
+                <button type="submit" aria-label="খুঁজুন" className="w-[52px] bg-[#CE2028] text-white flex items-center justify-center">
+                  <FiSearch />
+                </button>
+              </form>
 
-            <div className="flex items-center bg-gray-100 rounded-full h-[45px] overflow-hidden">
-
-              <input
-                type="text"
-                placeholder="খুঁজুন..."
-                className="w-full h-full px-4 outline-none bg-transparent text-black"
-              />
-
-              <button className="bg-black w-[50px] h-full flex items-center justify-center">
-                <FaSearch className="text-white" />
-              </button>
-
+              {results.length > 0 && (
+                <div className="mt-2 border rounded-lg max-h-[300px] overflow-y-auto">
+                  {results.map((item) => (
+                    <Link key={item._id} href={`/news/${item.slug}`} onClick={closeAll} className="block px-4 py-3 border-b hover:bg-gray-100">
+                      {item.title}
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
-
           </div>
         )}
 
-{open && (
-  <div className="hidden lg:block absolute left-0 top-full w-full bg-white shadow-xl border-t z-40">
-
-    <div className="max-w-[1300px] mx-auto p-6">
-
-      <div className="grid grid-cols-4 gap-4">
-
-        {menuItems.map((item) => (
-          <Link
-            key={item.id}
-            href={`/news/category/${item.slug}`}
-            onClick={closeMenus}
-            className="p-4 border rounded-lg hover:bg-gray-100 transition"
-          >
-            {item.name}
-          </Link>
-        ))}
-
-      </div>
-
-    </div>
-
-  </div>
-)}
-
-
-
-        {/* MOBILE MENU */}
-        {open && (
-          <div className="bg-white shadow-lg border-t border-gray-200 absolute w-full left-0 top-full z-40">
-
-            <ul className="flex flex-col">
-
+        {/* MENU PANEL */}
+        {menuOpen && (
+          <div className="absolute top-full left-0 w-full bg-white border-b shadow-xl">
+            <div className="max-w-[1400px] mx-auto p-4 grid grid-cols-2 lg:grid-cols-5 gap-3">
               {menuItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="border-b border-gray-200"
-                >
-                  <Link
-                    href={`/news/category/${item.slug}`}
-                    onClick={closeMenus}
-                    className="block px-4 py-3 hover:bg-gray-100 transition"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
+                <Link key={item.slug} href={`/news/category/${item.slug}`} onClick={closeAll} className="p-3 border rounded-md text-center font-medium hover:bg-gray-100">
+                  {item.name}
+                </Link>
               ))}
-
-            </ul>
-
+            </div>
           </div>
         )}
-
-      </div>
+      </nav>
     </header>
   );
 };

@@ -1,11 +1,15 @@
 import Image from "next/image";
 import { base_api_url } from "@/config/config";
 
+// ================= GET NEWS =================
 async function getNews(id) {
   try {
-    const res = await fetch(`${base_api_url}/api/news/${id}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${base_api_url}/api/news/${id}`,
+      {
+        cache: "no-store",
+      }
+    );
 
     console.log("STATUS:", res.status);
 
@@ -24,6 +28,7 @@ async function getNews(id) {
   }
 }
 
+// ================= PAGE =================
 export default async function NewsDetails({ params }) {
   const { category, id } = await params;
 
@@ -34,20 +39,23 @@ export default async function NewsDetails({ params }) {
 
   console.log("NEWS DATA:", newsData);
 
-  const news = newsData?.news;
+  // API দুই ধরনের response handle করবে
+  const news = newsData?.news || newsData;
 
   if (!news) {
     return (
-      <div className="py-20 text-center">
+      <div className="min-h-screen flex flex-col items-center justify-center">
         <h1 className="text-4xl font-bold text-red-600">
           News Not Found
         </h1>
 
-        <p className="mt-4">
+        <p className="mt-4 text-gray-600">
           Category: {category}
         </p>
 
-        <p>ID: {id}</p>
+        <p className="text-gray-600">
+          ID: {id}
+        </p>
       </div>
     );
   }
@@ -58,16 +66,19 @@ export default async function NewsDetails({ params }) {
         {news.title}
       </h1>
 
-      <div className="relative w-full h-[500px] mb-6">
-        <Image
-          src={news.image}
-          alt={news.title}
-          fill
-          className="object-cover"
-        />
-      </div>
+      {news.image && (
+        <div className="relative w-full h-[500px] mb-6">
+          <Image
+            src={news.image}
+            alt={news.title}
+            fill
+            className="object-cover rounded-lg"
+          />
+        </div>
+      )}
 
       <div
+        className="prose max-w-none"
         dangerouslySetInnerHTML={{
           __html: news.description,
         }}
