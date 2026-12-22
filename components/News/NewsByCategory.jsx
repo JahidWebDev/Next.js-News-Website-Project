@@ -2,428 +2,249 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { base_api_url } from "@/config/config";
 
-const NewsByCategory = ({ category }) => {
-  const [news, setNews] = useState([]);
-  const [loading, setLoading] = useState(true);
+const excerpt = (html = "", length = 120) => {
+  const text = html.replace(/<[^>]*>|&nbsp;/g, " ").trim();
+  return text.length > length ? text.slice(0, length) + "…" : text;
+};
+
+const dateOf = (item) => {
+  const date = new Date(item.createdAt || item.date);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric" });
+};
+
+function Meta({ item }) {
+  return <p className="mt-2 text-xs text-gray-500">{dateOf(item)}</p>;
+}
+
+function Stripe() {
+  return <div className="h-px bg-gray-300" />;
+}
+
+function AdBox({ position, className = "" }) {
+  const [ad, setAd] = useState(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(`${base_api_url}/api/ads`, { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => setAd(data?.ads?.find((a) => a.position === position) || null))
+      .catch((error) => {
+        if (error.name !== "AbortError") console.log(error);
+      });
+
+    return () => controller.abort();
+  }, [position]);
+
+  const image = ad && (
+    <img
+      src={ad.image.startsWith("http") ? ad.image : `${base_api_url}/${ad.image}`}
+      alt={ad.title}
+      className="h-full w-full object-cover"
+    />
+  );
+
+  return (
+    <div className={`flex items-center justify-center overflow-hidden border border-gray-200 bg-gray-50 text-sm text-gray-400 ${className}`}>
+      {!ad ? (
+        "বিজ্ঞাপন"
+      ) : /^https?:\/\//.test(ad.link) ? (
+        <a href={ad.link} target="_blank" rel="noopener noreferrer sponsored" className="block h-full w-full">
+          {image}
+        </a>
+      ) : (
+        image
+      )}
+    </div>
+  );
+}
+
+function Thumb({ item, className = "" }) {
+  return (
+    <div className={`overflow-hidden bg-gray-100 ${className}`}>
+      {item.image && (
+        <img
+          src={item.image}
+          alt={item.title}
+          className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+        />
+      )}
+    </div>
+  );
+}
+
+const NewsByCategory = ({ category }) => {
+  const name = decodeURIComponent(category || "");
+  const [news, setNews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [limit, setLimit] = useState(5);
+
+  useEffect(() => {
+    if (!name) return;
+    const controller = new AbortController();
+
     const fetchNews = async () => {
+      setLoading(true);
+      setLimit(5);
       try {
-        setLoading(true);
-
         const res = await fetch(
-          `http://localhost:5000/api/news/category?category=${category}`
+          `${base_api_url}/api/news/category?category=${encodeURIComponent(name)}`,
+          { signal: controller.signal }
         );
-
         const data = await res.json();
-
         setNews(data?.news || []);
       } catch (error) {
+        if (error.name === "AbortError") return;
         console.log(error);
         setNews([]);
-      } finally {
-        setLoading(false);
       }
+      setLoading(false);
     };
 
-    if (category) {
-      fetchNews();
-    }
-  }, [category]);
+    fetchNews();
+    return () => controller.abort();
+  }, [name]);
 
   if (loading) {
-    return (
-      <div className="flex justify-center items-center py-32">
-        <h2 className="text-2xl font-semibold">Loading...</h2>
-      </div>
-    );
+    return <p className="py-32 text-center text-xl text-gray-500">লোড হচ্ছে…</p>;
   }
 
   if (news.length === 0) {
-    return (
-      <div className="flex justify-center items-center py-32">
-        <h2 className="text-3xl font-bold">No News Found</h2>
-      </div>
-    );
+    return <p className="py-32 text-center text-2xl font-bold">এই বিভাগে এখনো কোনো খবর নেই</p>;
   }
 
-  const heroNews = news[0];
-  const featuredNews = news[1];
-  const smallCards = news.slice(2, 5);
-  const moreNews = news.slice(5);
+  const lead = news[0];
+  const side = news.slice(1, 4);
+  const cards = news.slice(4, 8);
+  const rest = news.slice(8);
+  const visible = rest.slice(0, limit);
+  const href = (item) => `/${category}/${item._id}`;
 
   return (
-    <section className="max-w-[1400px] mx-auto px-4 py-8">
+    <section className="mx-auto max-w-[1400px] px-4 py-6">
+      {/* বিভাগের নাম */}
+      <header className="flex items-center gap-3 pb-3">
+        <span className="h-8 w-1.5 bg-gray-400" />
+        <h1 className="text-3xl font-bold">{name}</h1>
+      </header>
+      <Stripe />
 
-      {/* CATEGORY */}
-      <div className="mb-8">
-        <p className="text-sm text-gray-500">মতামত</p>
-
-        <h1 className="text-5xl font-bold text-[#BB131A] mt-2">
-          {category}
-        </h1>
-
-        <div className="mt-4 border-b"></div>
-      </div>
-
-      {/* TOP SECTION */}
-      <div className="grid lg:grid-cols-12 gap-6">
-
-        {/* HERO */}
-        <div className="lg:col-span-7">
-
-          <Link href={`/${category}/${heroNews._id}`}>
-
-            <div className="group cursor-pointer">
-
-              <div className="relative overflow-hidden">
-
-                <img
-                  src={heroNews.image}
-                  alt={heroNews.title}
-                  className="
-                  w-full
-                  h-[500px]
-                  object-cover
-                  duration-500
-                  group-hover:scale-105
-                  "
-                />
-
-                <div className="
-                absolute
-                inset-0
-                bg-gradient-to-t
-                from-black
-                via-black/40
-                to-transparent
-                " />
-
-                <div className="absolute bottom-0 left-0 right-0 p-6">
-
-                  <span className="text-yellow-400 font-bold">
-                    মতামত
-                  </span>
-
-                  <h2 className="
-                  text-white
-                  text-3xl
-                  md:text-4xl
-                  font-bold
-                  leading-tight
-                  mt-2
-                  ">
-                    {heroNews.title}
-                  </h2>
-
-                </div>
-
+      {/* শিরোনাম বার */}
+      <style>{`
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+        .ticker { animation: ticker 30s linear infinite; }
+        .ticker:hover, .ticker:focus-within { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .ticker { animation: none; } }
+      `}</style>
+      <div className="mt-4 flex border border-gray-300 bg-gray-50">
+        <span className="shrink-0 bg-[#BB131A] px-4 py-2 font-bold text-white">শিরোনাম</span>
+        <div className="min-w-0 flex-1 overflow-hidden py-2 motion-reduce:overflow-x-auto">
+          <div className="ticker flex w-max whitespace-nowrap">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex" aria-hidden={copy === 1}>
+                {news.slice(0, 6).map((item) => (
+                  <Link
+                    key={item._id}
+                    href={href(item)}
+                    tabIndex={copy === 1 ? -1 : undefined}
+                    className="border-r border-gray-300 px-6 hover:text-[#BB131A]"
+                  >
+                    {item.title}
+                  </Link>
+                ))}
               </div>
-
-            </div>
-
-          </Link>
-
-        </div>
-
-        {/* FEATURED NEWS */}
-        <div className="lg:col-span-3">
-
-          {featuredNews && (
-            <Link href={`/${category}/${featuredNews._id}`}>
-
-              <div className="group">
-
-                <img
-                  src={featuredNews.image}
-                  alt={featuredNews.title}
-                  className="
-                  w-full
-                  h-[220px]
-                  object-cover
-                  "
-                />
-
-                <h3 className="
-                mt-3
-                text-lg
-                font-bold
-                leading-7
-                group-hover:text-[#BB131A]
-                ">
-                  {featuredNews.title}
-                </h3>
-
-                <p className="text-sm text-gray-600 mt-2">
-                  {featuredNews.description
-                    ?.replace(/<[^>]*>/g, "")
-                    ?.slice(0, 120)}
-                  ...
-                </p>
-
-              </div>
-
-            </Link>
-          )}
-
-        </div>
-
-        {/* MOST READ */}
-        <div className="lg:col-span-2 border-l pl-5">
-
-          <div className="flex gap-6 border-b mb-4">
-
-            <button className="
-            font-bold
-            border-b-2
-            border-[#BB131A]
-            pb-2
-            ">
-              সর্বশেষ
-            </button>
-
-            <button className="font-bold pb-2">
-              পঠিত
-            </button>
-
+            ))}
           </div>
-
-          {news.slice(0, 5).map((item, index) => (
-
-            <Link
-              key={item._id}
-              href={`/${category}/${item._id}`}
-            >
-
-              <div className="
-              flex
-              gap-3
-              py-4
-              border-b
-              ">
-
-                <span className="
-                text-gray-400
-                text-3xl
-                font-bold
-                ">
-                  {index + 1}
-                </span>
-
-                <h4 className="
-                text-sm
-                leading-6
-                hover:text-[#BB131A]
-                ">
-                  {item.title}
-                </h4>
-
-              </div>
-
-            </Link>
-
-          ))}
-
         </div>
-
       </div>
 
-      {/* SMALL CARDS */}
-      <div className="grid md:grid-cols-3 gap-6 mt-10">
+      {/* ===== প্রধান খবর ===== */}
+      <div className="grid gap-8 py-6 lg:grid-cols-12">
+        <Link href={href(lead)} className="group lg:col-span-8">
+          <Thumb item={lead} className="aspect-[16/9]" />
+          <h2 className="mt-4 text-2xl font-bold leading-snug group-hover:text-[#BB131A] md:text-4xl md:leading-[1.35]">
+            {lead.title}
+          </h2>
+          <p className="mt-2 text-lg leading-8 text-gray-600">{excerpt(lead.description, 220)}</p>
+          <Meta item={lead} />
+        </Link>
 
-        {smallCards.map((item) => (
-
-          <Link
-            key={item._id}
-            href={`/${category}/${item._id}`}
-          >
-
-            <div className="group">
-
-              <img
-                src={item.image}
-                alt={item.title}
-                className="
-                w-full
-                h-[220px]
-                object-cover
-                "
-              />
-
-              <h3 className="
-              mt-3
-              text-lg
-              font-bold
-              leading-7
-              group-hover:text-[#BB131A]
-              ">
+        <div className="divide-y divide-gray-200 lg:col-span-4 lg:border-l lg:border-gray-200 lg:pl-8">
+          {side.map((item) => (
+            <Link key={item._id} href={href(item)} className="group flex gap-4 py-4 first:pt-0">
+              <h3 className="flex-1 text-lg font-bold leading-7 group-hover:text-[#BB131A]">
                 {item.title}
               </h3>
-
-              <p className="text-sm text-gray-600 mt-2">
-                {item.description
-                  ?.replace(/<[^>]*>/g, "")
-                  ?.slice(0, 90)}
-                ...
-              </p>
-
-            </div>
-
-          </Link>
-
-        ))}
-
-      </div>
-
-      {/* ADVERTISEMENT */}
-      <div className="my-12">
-
-        <div className="
-        bg-gray-100
-        h-[220px]
-        border
-        flex
-        items-center
-        justify-center
-        text-gray-500
-        ">
-          Advertisement
+              <Thumb item={item} className="h-[90px] w-[130px] shrink-0" />
+            </Link>
+          ))}
+          <AdBox position="category" className="mt-4 aspect-[8/5]" />
         </div>
-
       </div>
 
-      {/* BOTTOM SECTION */}
-      <div className="grid lg:grid-cols-12 gap-8">
+      {/* ===== কার্ড ===== */}
+      {cards.length > 0 && (
+        <div className="grid gap-6 border-t border-gray-200 py-6 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map((item) => (
+            <Link key={item._id} href={href(item)} className="group border-t-2 border-gray-300 pt-3">
+              <Thumb item={item} className="aspect-[16/10]" />
+              <h3 className="mt-3 text-lg font-bold leading-7 group-hover:text-[#BB131A]">{item.title}</h3>
+              <p className="mt-1 text-sm leading-6 text-gray-600">{excerpt(item.description, 80)}</p>
+              <Meta item={item} />
+            </Link>
+          ))}
+        </div>
+      )}
 
-        {/* NEWS LIST */}
-        <div className="lg:col-span-8">
+      <Stripe />
+      <AdBox position="banner" className="my-4 aspect-[38/5]" />
+      <Stripe />
 
-          {moreNews.map((item) => (
-
-            <Link
-              key={item._id}
-              href={`/${category}/${item._id}`}
-            >
-
-              <div className="
-              grid
-              md:grid-cols-12
-              gap-5
-              py-6
-              border-b
-              group
-              ">
-
-                <div className="md:col-span-8">
-
-                  <h3 className="
-                  text-2xl
-                  font-bold
-                  leading-8
-                  group-hover:text-[#BB131A]
-                  ">
+      {/* ===== আরও খবর ===== */}
+      {rest.length > 0 && (
+        <div className="grid gap-8 pt-6 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <h2 className="border-b-2 border-gray-300 pb-2 text-xl font-bold">আরও খবর</h2>
+            {visible.map((item) => (
+              <Link key={item._id} href={href(item)} className="group flex gap-4 border-b border-l-4 border-b-gray-200 border-l-transparent py-5 pl-3 transition hover:border-l-gray-400 hover:bg-gray-50">
+                <Thumb item={item} className="h-[90px] w-[130px] shrink-0 md:h-[150px] md:w-[240px]" />
+                <div>
+                  <h3 className="text-lg font-bold leading-7 group-hover:text-[#BB131A] md:text-2xl md:leading-9">
                     {item.title}
                   </h3>
-
-                  <p className="
-                  text-gray-600
-                  mt-3
-                  leading-7
-                  ">
-                    {item.description
-                      ?.replace(/<[^>]*>/g, "")
-                      ?.slice(0, 180)}
-                    ...
-                  </p>
-
+                  <p className="mt-2 hidden leading-7 text-gray-600 md:block">{excerpt(item.description, 150)}</p>
+                  <Meta item={item} />
                 </div>
-
-                <div className="md:col-span-4">
-
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="
-                    w-full
-                    h-[180px]
-                    object-cover
-                    "
-                  />
-
-                </div>
-
-              </div>
-
-            </Link>
-
-          ))}
-
-        </div>
-
-        {/* SIDEBAR */}
-        <div className="lg:col-span-4">
-
-          <div className="
-          bg-gray-100
-          h-[280px]
-          border
-          flex
-          items-center
-          justify-center
-          text-gray-500
-          ">
-            Advertisement
-          </div>
-
-          <div className="mt-8 border">
-
-            <div className="p-4 bg-gray-50 border-b">
-
-              <h3 className="font-bold">
-                জনপ্রিয় সংবাদ
-              </h3>
-
-            </div>
-
-            {news.slice(0, 5).map((item, index) => (
-
-              <Link
-                key={item._id}
-                href={`/${category}/${item._id}`}
-              >
-
-                <div className="
-                flex
-                gap-3
-                p-4
-                border-b
-                ">
-
-                  <span className="
-                  text-[#BB131A]
-                  font-bold
-                  text-xl
-                  ">
-                    {index + 1}
-                  </span>
-
-                  <h4 className="text-sm leading-6">
-                    {item.title}
-                  </h4>
-
-                </div>
-
               </Link>
-
             ))}
-
+            {limit < rest.length && (
+              <button
+                type="button"
+                onClick={() => setLimit(limit + 5)}
+                className="mx-auto mt-6 block border-2 border-[#BB131A] px-8 py-2 font-bold text-[#BB131A] hover:bg-[#BB131A] hover:text-white"
+              >
+                আরও দেখুন
+              </button>
+            )}
           </div>
 
+          <aside className="lg:col-span-4">
+            <div className="lg:sticky lg:top-4">
+              <h2 className="border-b-2 border-gray-300 pb-2 text-xl font-bold">সর্বশেষ</h2>
+              {news.slice(0, 5).map((item, index) => (
+                <Link key={item._id} href={href(item)} className="group flex gap-4 border-b border-gray-200 py-4">
+                  <span className="text-2xl font-bold text-gray-400">{(index + 1).toLocaleString("bn-BD")}</span>
+                  <h3 className="leading-7 group-hover:text-[#BB131A]">{item.title}</h3>
+                </Link>
+              ))}
+              <AdBox position="category" className="mt-6 aspect-[8/5]" />
+            </div>
+          </aside>
         </div>
-
-      </div>
-
+      )}
     </section>
   );
 };
