@@ -1,250 +1,114 @@
 import Image from "next/image";
 import Link from "next/link";
-import logofooter from "../images/Sobdopoth.png"
-import {
-  FaFacebookF,
-  FaYoutube,
-  FaLinkedinIn,
-  FaXTwitter,
-  FaInstagram,
-} from "react-icons/fa6";
+import logofooter from "../images/InfomailIcon.png";
+import { FaFacebookF, FaYoutube, FaInstagram, FaXTwitter } from "react-icons/fa6";
 
-// ================= MENU =================
-const menuItems = [
+// ================= SOCIAL =================
+const socialLinks = [
   {
-    id: 1,
-    name: "আন্তর্জাতিক",
-    slug: "/international",
+    name: "Facebook",
+    href: "https://facebook.com",
+    Icon: FaFacebookF,
+    className: "bg-[#1877F2] text-white",
   },
   {
-    id: 2,
-    name: "জাতীয়",
-    slug: "/national",
+    name: "YouTube",
+    href: "https://youtube.com",
+    Icon: FaYoutube,
+    className: "bg-[#d90000] text-white",
   },
   {
-    id: 3,
-    name: "প্রেসক্লাব",
-    slug: "/pressclub",
+    name: "Instagram",
+    href: "https://instagram.com",
+    Icon: FaInstagram,
+    className: "bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white",
   },
   {
-    id: 4,
-    name: "রাজনীতি",
-    slug: "/politics",
+    name: "X",
+    href: "https://x.com",
+    Icon: FaXTwitter,
+    className: "bg-white text-black",
   },
-  {
-    id: 5,
-    name: "অর্থনীতি",
-    slug: "/economy",
-  },
-  {
-    id: 6,
-    name: "খেলা",
-    slug: "/sports",
-  },
-  {
-    id: 7,
-    name: "বিনোদন",
-    slug: "/entertainment",
-  },
-  {
-    id: 8,
-    name: "লাইফস্টাইল",
-    slug: "/lifestyle",
-  },
+];
+
+// ================= FOOTER LINKS =================
+const footerLinks = [
+  { name: "আমাদের সম্পর্কে", href: "/about" },
+  { name: "বিজ্ঞাপন", href: "/advertisement" },
+  { name: "নীতি ও শর্ত", href: "/terms-condition" },
+  { name: "যোগাযোগ", href: "/contact" },
 ];
 
 const Footer = () => {
   return (
-    <footer className="w-full border-t border-gray-300 bg-[#f5f5f5] mt-16">
-
-      {/* TOP MENU */}
-      <div className="border-b border-gray-300 bg-white">
-        <div className="max-w-[1280px] mx-auto px-4 py-4 flex items-center justify-center flex-wrap gap-x-8 gap-y-3">
-
-          {menuItems.map((item) => (
-            <Link
-              key={item.id}
-              href={item.slug}
-              className="text-[17px] font-semibold text-[#111] hover:text-[#BB131A] duration-300"
-            >
-              {item.name}
+    <footer className="mt-16 w-full bg-[#f6f6f6] text-black">
+      <div className="mx-auto grid max-w-[1054px] grid-cols-1 px-4 py-12 lg:grid-cols-[375px_1fr] lg:pb-[118px] lg:pt-16">
+        {/* LEFT: LOGO + SOCIAL */}
+        <div className="flex flex-col items-center justify-center border-b border-gray-300 pb-8 lg:items-start lg:border-b-0 lg:border-r lg:pb-0">
+          <div className="flex w-[270px] flex-col items-center">
+            <Link href="/">
+              <Image
+                src={logofooter}
+                alt="শব্দপথ"
+                priority
+                className="h-auto max-h-[90px] w-[270px] object-contain"
+              />
             </Link>
-          ))}
 
+            <div className="mt-6 flex items-center gap-4">
+              {socialLinks.map(({ name, href, Icon, className }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className={`flex h-[30px] w-[30px] items-center justify-center rounded-full text-[16px] transition-transform hover:scale-110 ${className}`}
+                >
+                  <Icon />
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
 
-      {/* MAIN FOOTER */}
-      <div className="max-w-[1280px] mx-auto px-4 py-12 grid grid-cols-1 lg:grid-cols-3 gap-12">
+        {/* RIGHT: INFO */}
+        <div className="pt-8 text-center text-[16px] leading-[23px] lg:pl-[119px] lg:pt-0 lg:text-left">
+          <address className="not-italic">
+            <p>
+              প্রধান সম্পাদক: <strong>সৈয়দ আসিফ রহমান</strong>
+            </p>
+            <p>
+              সম্পাদকীয় কার্যালয়: ২০২ কাজী নজরুল ইসলাম এভিনিউ, কারওয়ান বাজার, ঢাকা-১২১৫।
+            </p>
+            <p>
+              একটি <strong>বেঙ্গল মিডিয়া কর্পোরেশন লিমিটেড</strong>-এর প্রতিষ্ঠান
+            </p>
+            <p>ফোন: +৮৮০-২-৫৫০১৩১১১-১৫, ই-মেইল: news@rtvbd.tv</p>
+            <p>নিউজ রুম: +৮৮০-১৭৮৮-৮৪৬১৬১-৭৩</p>
+            <p>বিজ্ঞাপন: rtvdigitalad@gmail.com</p>
+          </address>
 
-        {/* LEFT */}
-        <div>
-
-<Link href="/">
-  <Image
-    src={logofooter}
-    alt="logo"
-    width={110}
-    height={110}
-    priority
-    className="object-contain"
-  />
-</Link>
-
-          <p className="mt-6 text-[17px] leading-[32px] text-gray-700">
-            বাংলাদেশের সর্বশেষ খবর, রাজনীতি, আন্তর্জাতিক,
-            খেলাধুলা, বিনোদন ও লাইফস্টাইল সংবাদ সবার আগে।
+          <p className="mt-9 max-w-[528px] max-lg:mx-auto">
+            এই ওয়েব সাইটের সকল কনটেন্টের স্বত্ব সংরক্ষিত। পূর্বানুমতি ব্যতীত কোনো
+            লেখা, ছবি বা তথ্য কপি, বিতরণ বা পুনঃপ্রকাশ করা সম্পূর্ণরূপে নিষিদ্ধ।
           </p>
 
-          {/* SOCIAL ICON */}
-          <div className="flex items-center gap-4 mt-8">
+          <nav className="mt-6 flex max-w-[528px] flex-wrap justify-center gap-3 max-lg:mx-auto lg:justify-between">
+            {footerLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="min-w-[96px] border border-[#4da3ff] px-1 text-center leading-[22px] transition-colors hover:bg-[#4da3ff] hover:text-white"
+              >
+                {item.name}
+              </Link>
+            ))}
+          </nav>
 
-            <Link
-              href="https://facebook.com"
-              target="_blank"
-              className="w-11 h-11 rounded-full bg-[#1877F2] text-white flex items-center justify-center text-[18px] hover:scale-110 duration-300"
-            >
-              <FaFacebookF />
-            </Link>
-
-            <Link
-              href="https://youtube.com"
-              target="_blank"
-              className="w-11 h-11 rounded-full bg-[#FF0000] text-white flex items-center justify-center text-[18px] hover:scale-110 duration-300"
-            >
-              <FaYoutube />
-            </Link>
-
-            <Link
-              href="https://x.com"
-              target="_blank"
-              className="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center text-[18px] hover:scale-110 duration-300"
-            >
-              <FaXTwitter />
-            </Link>
-
-            <Link
-              href="https://linkedin.com"
-              target="_blank"
-              className="w-11 h-11 rounded-full bg-[#0077B5] text-white flex items-center justify-center text-[18px] hover:scale-110 duration-300"
-            >
-              <FaLinkedinIn />
-            </Link>
-
-            <Link
-              href="https://instagram.com"
-              target="_blank"
-              className="w-11 h-11 rounded-full bg-gradient-to-r from-pink-500 to-yellow-500 text-white flex items-center justify-center text-[18px] hover:scale-110 duration-300"
-            >
-              <FaInstagram />
-            </Link>
-
-          </div>
-
-          {/* POLICY */}
-          <div className="flex flex-wrap items-center gap-3 mt-8 text-[16px] font-medium text-gray-700">
-
-            <Link
-              href="/privacy-policy"
-              className="hover:text-[#BB131A] duration-300"
-            >
-              Privacy Policy
-            </Link>
-
-            <span>|</span>
-
-            <Link
-              href="/terms-condition"
-              className="hover:text-[#BB131A] duration-300"
-            >
-              Terms of Use
-            </Link>
-
-            <span>|</span>
-
-            <Link
-              href="/advertisement"
-              className="hover:text-[#BB131A] duration-300"
-            >
-              Advertisement
-            </Link>
-
-          </div>
-
+          <p className="mt-6 text-[12px]">স্বত্ব: শব্দপথ</p>
         </div>
-
-        {/* MIDDLE */}
-        <div>
-
-          <h2 className="text-[34px] leading-[48px] font-black text-[#111]">
-            প্রধান সম্পাদক : সৈয়দ আসিফ রহমান
-          </h2>
-
-          <p className="mt-5 text-[18px] leading-[34px] text-gray-700">
-            বেঙ্গল মিডিয়া কর্পোরেশন লিমিটেড,
-            <br />
-            ২০২ কাজী নজরুল ইসলাম এভিনিউ,
-            <br />
-            কারওয়ান বাজার, ঢাকা-১২১৫
-          </p>
-
-          <div className="mt-6 text-[17px] leading-[34px] text-gray-800">
-
-            <p>
-              ফোন : +৮৮০-২-৫৫০১৩১১১-১৫
-            </p>
-
-            <p>
-              নিউজ রুম : +৮৮০-১৭৮৮-৮৪৬১৬১-৭৩
-            </p>
-
-            <p>
-              ই-মেইল : news@rtvbd.tv
-            </p>
-
-            <p>
-              বিজ্ঞাপন : rtvdigitalad@gmail.com
-            </p>
-
-          </div>
-
-        </div>
-
-        {/* RIGHT */}
-        <div>
-
-          <h2 className="text-[28px] font-black text-[#111] border-b-2 border-[#BB131A] pb-3">
-            আমাদের সম্পর্কে
-          </h2>
-
-          <p className="mt-5 text-[17px] leading-[34px] text-gray-700">
-            নির্ভুল ও বস্তুনিষ্ঠ সংবাদ পরিবেশনের মাধ্যমে
-            পাঠকদের কাছে বিশ্বস্ত সংবাদমাধ্যম হিসেবে
-            পৌঁছে দেওয়াই আমাদের লক্ষ্য।
-          </p>
-
-          <div className="mt-8">
-
-            <Link
-              href="/contact"
-              className="inline-flex items-center justify-center px-8 py-3 bg-[#BB131A] text-white text-[17px] font-semibold hover:bg-black duration-300"
-            >
-              যোগাযোগ করুন
-            </Link>
-
-          </div>
-
-        </div>
-
       </div>
-
-      {/* COPYRIGHT */}
-      <div className="bg-[#BB131A] py-4 text-center text-white text-[17px] font-medium">
-        © স্বত্বাধিকার সংরক্ষিত ২০১৬-২০২৬ | Shobdo Online
-      </div>
-
-    
-
     </footer>
   );
 };

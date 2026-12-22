@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { FaBars, FaTimes, FaFacebookF, FaYoutube, FaInstagram } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { FiSearch } from "react-icons/fi";
-import logo from "../images/Sobdopoth-News.png";
+import logo from "../images/InfomailLogo.png";
 
 const API = "http://localhost:5000";
 
