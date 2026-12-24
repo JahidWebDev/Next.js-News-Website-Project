@@ -1,11 +1,7 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 const API = base_api_url.replace(/\/+$/, "");
 
@@ -52,6 +48,56 @@ const getCategory = (category) =>
   );
 
 // ================= HELPERS =================
+const categoryNames = {
+  national: "জাতীয়",
+  politics: "রাজনীতি",
+  international: "আন্তর্জাতিক",
+  world: "বিশ্ব",
+  country: "পল্লী বাংলা",
+  economy: "বাণিজ্য-অর্থনীতি",
+  development: "উন্নয়ন",
+  culture: "শিল্প সংস্কৃতি",
+  business: "বাণিজ্য",
+  sports: "খেলা",
+  entertainment: "বিনোদন",
+  education: "শিক্ষা",
+  health: "স্বাস্থ্য",
+  technology: "প্রযুক্তি",
+  lifestyle: "লাইফস্টাইল",
+  opinion: "মতামত",
+  religion: "ধর্ম",
+  crime: "অপরাধ",
+  law: "আইন-আদালত",
+  jobs: "চাকরি",
+};
+
+const socialLinks = [
+  {
+    label: "f",
+    name: "Facebook",
+    href: "https://www.facebook.com/share/1FXNZ6bsYt/",
+    color: "bg-[#1877F2]",
+  },
+  {
+    label: "IG",
+    name: "Instagram",
+    href: "https://www.instagram.com/infomailbd",
+    color: "bg-[#C13584]",
+  },
+  {
+    label: "▶",
+    name: "YouTube",
+    href: "https://youtube.com/@infomailbd",
+    color: "bg-[#CC0000]",
+  },
+  {
+    label: "X",
+    name: "X",
+    href: "https://x.com/InfomailBD",
+    color: "bg-black",
+  },
+];
+
 function formatDate(value) {
   if (!value) return "";
 
@@ -214,27 +260,8 @@ export default async function NewsDetails({ params }) {
     news.description || ""
   );
 
-  const shareUrl = encodeURIComponent(
-    `${SITE_URL}/news/${slug}`
-  );
-
-  const shareLinks = [
-    {
-      label: "f",
-      name: "Facebook",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
-    },
-    {
-      label: "W",
-      name: "WhatsApp",
-      href: `https://wa.me/?text=${shareUrl}`,
-    },
-    {
-      label: "X",
-      name: "X",
-      href: `https://twitter.com/intent/tweet?url=${shareUrl}`,
-    },
-  ];
+  const categoryName =
+    categoryNames[String(news.category || "").trim().toLowerCase()] || news.category;
 
   return (
     <main className="bg-white text-gray-900">
@@ -243,7 +270,7 @@ export default async function NewsDetails({ params }) {
       <div className="border-b-2 border-gray-300 py-4">
         <AdBox
           position="top"
-          className="mx-auto h-[90px] w-[92%] max-w-[1014px] md:h-[126px]"
+          className="mx-auto h-[105px] w-[95%] max-w-[1140px] md:h-[150px]"
         />
       </div>
 
@@ -253,9 +280,15 @@ export default async function NewsDetails({ params }) {
           {/* ===== LEFT: ARTICLE ===== */}
           <article className="min-w-0">
 
-            <p className="mb-2 text-sm font-semibold text-red-600">
-              {news.category}
-            </p>
+            {/* ===== CATEGORY ===== */}
+            {news.category && (
+              <Link
+                href={`/news/category/${encodeURIComponent(news.category)}`}
+                className="mb-3 inline-flex items-center border-l-4 border-red-600 bg-red-50 px-3 py-1 text-base font-bold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
+              >
+                {categoryName}
+              </Link>
+            )}
 
             <h1 className="text-2xl font-bold leading-snug md:text-[32px] md:leading-[1.5]">
               {news.title}
@@ -273,14 +306,14 @@ export default async function NewsDetails({ params }) {
               </p>
 
               <div className="flex gap-2">
-                {shareLinks.map((s) => (
+                {socialLinks.map((s) => (
                   <a
                     key={s.name}
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${s.name}-এ শেয়ার করুন`}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-700 text-xs font-bold text-white hover:bg-red-600"
+                    aria-label={`${s.name}-এ আমাদের ফলো করুন`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white hover:opacity-85 ${s.color}`}
                   >
                     {s.label}
                   </a>

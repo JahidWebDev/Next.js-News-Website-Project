@@ -1,13 +1,9 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
 
 const API = base_api_url.replace(/\/+$/, "");
-
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 // ================= NEWS URL =================
 const hrefOf = (n) =>
@@ -18,9 +14,7 @@ const idOf = (n) => String(n?._id || n?.id || "");
 // ================= GET JSON =================
 async function getJson(path) {
   try {
-    const res = await fetch(`${API}${path}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(`${API}${path}`, { cache: "no-store" });
 
     if (!res.ok) {
       console.error("API Error:", res.status, path);
@@ -38,22 +32,67 @@ async function getJson(path) {
 async function getNewsList(path) {
   const data = await getJson(path);
 
-  const list =
-    data?.news ||
-    data?.data?.news ||
-    data?.data ||
-    data;
+  const list = data?.news || data?.data?.news || data?.data || data;
 
   return Array.isArray(list) ? list : [];
 }
 
-// ================= GET CATEGORY =================
 const getCategory = (category) =>
   getNewsList(
     `/api/news/category?category=${encodeURIComponent(category)}`
   );
 
-// ================= DATE =================
+// ================= HELPERS =================
+const categoryNames = {
+  national: "জাতীয়",
+  politics: "রাজনীতি",
+  international: "আন্তর্জাতিক",
+  world: "বিশ্ব",
+  country: "পল্লী বাংলা",
+  economy: "বাণিজ্য-অর্থনীতি",
+  development: "উন্নয়ন",
+  culture: "শিল্প সংস্কৃতি",
+  business: "বাণিজ্য",
+  sports: "খেলা",
+  entertainment: "বিনোদন",
+  education: "শিক্ষা",
+  health: "স্বাস্থ্য",
+  technology: "প্রযুক্তি",
+  lifestyle: "লাইফস্টাইল",
+  opinion: "মতামত",
+  religion: "ধর্ম",
+  crime: "অপরাধ",
+  law: "আইন-আদালত",
+  jobs: "চাকরি",
+};
+
+const socialLinks = [
+  {
+    label: "f",
+    name: "Facebook",
+    href: "https://www.facebook.com/share/1FXNZ6bsYt/",
+    color: "bg-[#1877F2]",
+  },
+  {
+    label: "IG",
+    name: "Instagram",
+    href: "https://www.instagram.com/infomailbd",
+    color: "bg-[#C13584]",
+  },
+  {
+    label: "▶",
+    name: "YouTube",
+    href: "https://youtube.com/@infomailbd",
+    color: "bg-[#CC0000]",
+  },
+  {
+    label: "X",
+    name: "X",
+    href: "https://x.com/InfomailBD",
+    color: "bg-black",
+  },
+];
+
 function formatDate(value) {
   if (!value) return "";
 
@@ -71,13 +110,11 @@ function formatDate(value) {
 const timeOf = (n) =>
   new Date(n.createdAt || n.date || 0).getTime() || 0;
 
-// ================= SPLIT DESCRIPTION =================
+// প্রথম ২টি প্যারাগ্রাফের পরে লেখা ভাগ করা
 function splitDescription(html = "") {
   const parts = html.split("</p>");
 
-  if (parts.length <= 3) {
-    return [html, ""];
-  }
+  if (parts.length <= 3) return [html, ""];
 
   return [
     parts.slice(0, 2).join("</p>") + "</p>",
@@ -85,7 +122,7 @@ function splitDescription(html = "") {
   ];
 }
 
-// ================= SIDE HEADING =================
+// ================= SMALL COMPONENTS =================
 function SideHeading({ title, href }) {
   return (
     <h2 className="border-b-2 border-red-600 pb-2 text-lg font-bold">
@@ -96,7 +133,6 @@ function SideHeading({ title, href }) {
   );
 }
 
-// ================= SIDE ITEM =================
 function SideItem({ item }) {
   if (!item) {
     return (
@@ -135,7 +171,6 @@ function SideItem({ item }) {
   );
 }
 
-// ================= SIDE CARD =================
 function SideCard({ item }) {
   if (!item) {
     return (
@@ -182,18 +217,11 @@ const bodyClass =
 export default async function NewsDetails({ params }) {
   const { category, id } = await params;
 
-  // Get current news
-  const newsData = await getJson(
-    `/api/news/${encodeURIComponent(id)}`
-  );
+  const newsData = await getJson(`/api/news/${encodeURIComponent(id)}`);
 
   const news =
-    newsData?.news ||
-    newsData?.data?.news ||
-    newsData?.data ||
-    newsData;
+    newsData?.news || newsData?.data?.news || newsData?.data || newsData;
 
-  // News not found
   if (!news?.title) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4">
@@ -208,89 +236,61 @@ export default async function NewsDetails({ params }) {
     );
   }
 
+  // API ও link-এর জন্য আসল নাম, দেখানোর জন্য বাংলা নাম
+  const categoryKey = news.category || decodeURIComponent(category);
+
   const categoryName =
-    news.category || decodeURIComponent(category);
+    categoryNames[String(categoryKey).trim().toLowerCase()] || categoryKey;
 
-  // Get news lists
-  const [all, international, sameCategory] =
-    await Promise.all([
-      getNewsList("/api/news"),
-      getCategory("international"),
-      getCategory(categoryName),
-    ]);
+  const [all, international, sameCategory] = await Promise.all([
+    getNewsList("/api/news"),
+    getCategory("international"),
+    getCategory(categoryKey),
+  ]);
 
-  // Exclude current news
+  // বর্তমান খবর বাদ
   const others = (list) =>
-    list.filter(
-      (n) => idOf(n) && idOf(n) !== String(id)
-    );
+    list.filter((n) => idOf(n) && idOf(n) !== String(id));
 
-  // Latest news
   const latest = others(all)
     .sort((a, b) => timeOf(b) - timeOf(a))
     .slice(0, 3);
 
-  // International news
+  // সর্বশেষ খবরের পুনরাবৃত্তি বাদ
   const world = others(international)
-    .filter(
-      (n) => !latest.some(
-        (l) => idOf(l) === idOf(n)
-      )
-    )
+    .filter((n) => !latest.some((l) => idOf(l) === idOf(n)))
     .slice(0, 2);
 
-  // Read more
   const readMore = others(sameCategory)[0];
 
-  // Description
-  const [firstPart, restPart] = splitDescription(
-    news.description || ""
-  );
-
-  // Share URL
-  const shareUrl = encodeURIComponent(
-    `${SITE_URL}/${encodeURIComponent(categoryName)}/${id}`
-  );
-
-  const shareLinks = [
-    {
-      label: "f",
-      name: "Facebook",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
-    },
-    {
-      label: "W",
-      name: "WhatsApp",
-      href: `https://wa.me/?text=${shareUrl}`,
-    },
-    {
-      label: "X",
-      name: "X",
-      href: `https://twitter.com/intent/tweet?url=${shareUrl}`,
-    },
-  ];
+  const [firstPart, restPart] = splitDescription(news.description || "");
 
   return (
     <main className="bg-white text-gray-900">
 
-      {/* ================= TOP ADVERTISEMENT ================= */}
+      {/* ===== TOP ADVERTISEMENT ===== */}
       <div className="border-b-2 border-gray-300 py-4">
         <AdBox
           position="banner"
-          className="mx-auto h-[90px] w-[92%] max-w-[1014px] md:h-[126px]"
+          className="mx-auto h-[105px] w-[95%] max-w-[1140px] md:h-[150px]"
         />
       </div>
 
       <div className="mx-auto max-w-[1400px] px-4 py-5">
-
         <div className="grid gap-9 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_400px]">
 
-          {/* ================= LEFT: ARTICLE ================= */}
+          {/* ===== LEFT: ARTICLE ===== */}
           <article className="min-w-0">
 
-            <p className="mb-2 text-sm font-semibold text-red-600">
-              {categoryName}
-            </p>
+            {/* ===== CATEGORY ===== */}
+            {categoryKey && (
+              <Link
+                href={`/news/category/${encodeURIComponent(categoryKey)}`}
+                className="mb-3 inline-flex items-center border-l-4 border-red-600 bg-red-50 px-3 py-1 text-base font-bold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
+              >
+                {categoryName}
+              </Link>
+            )}
 
             <h1 className="text-2xl font-bold leading-snug md:text-[32px] md:leading-[1.5]">
               {news.title}
@@ -303,34 +303,27 @@ export default async function NewsDetails({ params }) {
             </p>
 
             <div className="mt-2 flex items-center justify-between border-b border-gray-200 pb-3">
-
               <p className="text-sm text-gray-600">
-                আপডেট:{" "}
-                {formatDate(
-                  news.updatedAt ||
-                  news.date ||
-                  news.createdAt
-                )}
+                আপডেট: {formatDate(news.updatedAt || news.date || news.createdAt)}
               </p>
 
               <div className="flex gap-2">
-                {shareLinks.map((s) => (
+                {socialLinks.map((s) => (
                   <a
                     key={s.name}
                     href={s.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${s.name}-এ শেয়ার করুন`}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-700 text-xs font-bold text-white hover:bg-red-600"
+                    aria-label={`${s.name}-এ আমাদের ফলো করুন`}
+                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white hover:opacity-85 ${s.color}`}
                   >
                     {s.label}
                   </a>
                 ))}
               </div>
-
             </div>
 
-            {/* ================= NEWS IMAGE & CONTENT ================= */}
+            {/* ===== NEWS IMAGE & CONTENT ===== */}
             <div className="mx-auto max-w-[700px] pt-6">
 
               {news.image && (
@@ -355,9 +348,7 @@ export default async function NewsDetails({ params }) {
               {/* First Part */}
               <div
                 className={`mt-5 ${bodyClass}`}
-                dangerouslySetInnerHTML={{
-                  __html: firstPart,
-                }}
+                dangerouslySetInnerHTML={{ __html: firstPart }}
               />
 
               {/* Read More */}
@@ -373,7 +364,7 @@ export default async function NewsDetails({ params }) {
                 </p>
               )}
 
-              {/* ================= ARTICLE ADVERTISEMENT ================= */}
+              {/* ===== ARTICLE ADVERTISEMENT ===== */}
               <AdBox
                 position="economy"
                 className="mx-auto my-6 h-[300px] w-full max-w-[305px]"
@@ -382,53 +373,43 @@ export default async function NewsDetails({ params }) {
               {/* Remaining Content */}
               <div
                 className={bodyClass}
-                dangerouslySetInnerHTML={{
-                  __html: restPart,
-                }}
+                dangerouslySetInnerHTML={{ __html: restPart }}
               />
 
             </div>
           </article>
 
-          {/* ================= RIGHT: SIDEBAR ================= */}
+          {/* ===== RIGHT: SIDEBAR ===== */}
           <aside className="min-w-0">
 
             <div className="hidden h-[512px] border-l border-gray-200 pl-4 lg:block">
               <div className="h-[255px] w-4/5 border-b border-gray-200" />
             </div>
 
-            {/* Latest News */}
             <div className="lg:mt-16">
               <SideHeading title="সর্বশেষ" href="/" />
 
               {[0, 1, 2].map((i) => (
-                <SideItem
-                  key={i}
-                  item={latest[i]}
-                />
+                <SideItem key={i} item={latest[i]} />
               ))}
             </div>
 
-            {/* ================= SIDEBAR ADVERTISEMENT ================= */}
+            {/* ===== SIDEBAR ADVERTISEMENT ===== */}
             <AdBox
               position="sidebar"
               className="mx-auto my-5 h-[300px] w-full max-w-[305px]"
             />
 
-            {/* International News */}
             <SideHeading
               title="আন্তর্জাতিক"
               href="/news/category/international"
             />
 
             {[0, 1].map((i) => (
-              <SideCard
-                key={i}
-                item={world[i]}
-              />
+              <SideCard key={i} item={world[i]} />
             ))}
 
-            {/* Category Advertisement */}
+            {/* ===== CATEGORY ADVERTISEMENT ===== */}
             <AdBox
               position="category"
               className="mx-auto my-5 h-[250px] w-full max-w-[305px]"
@@ -437,7 +418,7 @@ export default async function NewsDetails({ params }) {
           </aside>
         </div>
 
-        {/* ================= BOTTOM ADVERTISEMENT ================= */}
+        {/* ===== BOTTOM ADVERTISEMENT ===== */}
         <div className="mt-8 border-y border-gray-200 py-2">
           <div className="flex h-[180px] items-center justify-center bg-gray-50 text-xs text-gray-400 md:h-[292px]">
             বিজ্ঞাপন

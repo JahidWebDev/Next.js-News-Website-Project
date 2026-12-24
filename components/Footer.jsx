@@ -1,31 +1,39 @@
+
 import Image from "next/image";
 import Link from "next/link";
-import logofooter from "../images/InfomailIcon.png";
-import { FaFacebookF, FaYoutube, FaInstagram, FaXTwitter } from "react-icons/fa6";
+import logofooter from "../images/InfomailLogo.png";
+
+import {
+  FaFacebookF,
+  FaYoutube,
+  FaInstagram,
+  FaXTwitter,
+} from "react-icons/fa6";
 
 // ================= SOCIAL =================
 const socialLinks = [
   {
     name: "Facebook",
-    href: "https://facebook.com",
+    href: "https://www.facebook.com/share/1FXNZ6bsYt/",
     Icon: FaFacebookF,
     className: "bg-[#1877F2] text-white",
   },
   {
     name: "YouTube",
-    href: "https://youtube.com",
+    href: "https://youtube.com/@infomailbd?si=i7kpiyFqzjkgmrB6",
     Icon: FaYoutube,
     className: "bg-[#d90000] text-white",
   },
   {
     name: "Instagram",
-    href: "https://instagram.com",
+    href: "https://www.instagram.com/infomailbd?jplx=MTduajFwODZyODY4YQ==",
     Icon: FaInstagram,
-    className: "bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white",
+    className:
+      "bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] text-white",
   },
   {
     name: "X",
-    href: "https://x.com",
+    href: "https://x.com/InfomailBD",
     Icon: FaXTwitter,
     className: "bg-white text-black",
   },
@@ -43,58 +51,84 @@ const Footer = () => {
   return (
     <footer className="mt-16 w-full bg-[#f6f6f6] text-black">
       <div className="mx-auto grid max-w-[1054px] grid-cols-1 px-4 py-12 lg:grid-cols-[375px_1fr] lg:pb-[118px] lg:pt-16">
+
         {/* LEFT: LOGO + SOCIAL */}
         <div className="flex flex-col items-center justify-center border-b border-gray-300 pb-8 lg:items-start lg:border-b-0 lg:border-r lg:pb-0">
+
           <div className="flex w-[270px] flex-col items-center">
+
             <Link href="/">
               <Image
                 src={logofooter}
-                alt="শব্দপথ"
+                alt="InfomailBD"
                 priority
                 className="h-auto max-h-[90px] w-[270px] object-contain"
               />
             </Link>
 
+            {/* SOCIAL ICONS */}
             <div className="mt-6 flex items-center gap-4">
-              {socialLinks.map(({ name, href, Icon, className }) => (
-                <a
-                  key={name}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={name}
-                  className={`flex h-[30px] w-[30px] items-center justify-center rounded-full text-[16px] transition-transform hover:scale-110 ${className}`}
-                >
-                  <Icon />
-                </a>
-              ))}
+              {socialLinks.map(
+                ({ name, href, Icon, className }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={name}
+                    className={`flex h-[30px] w-[30px] items-center justify-center rounded-full text-[16px] transition-transform hover:scale-110 ${className}`}
+                  >
+                    <Icon />
+                  </a>
+                )
+              )}
             </div>
+
           </div>
         </div>
 
         {/* RIGHT: INFO */}
         <div className="pt-8 text-center text-[16px] leading-[23px] lg:pl-[119px] lg:pt-0 lg:text-left">
+
+          {/* EDITOR INFORMATION */}
           <address className="not-italic">
+
             <p>
-              প্রধান সম্পাদক: <strong>সৈয়দ আসিফ রহমান</strong>
+              সম্পাদক: <strong>কবীর হোসেন</strong>, প্রকাশক:{" "}
+              <strong>মোঃ সারোয়ার হোসেন</strong>
             </p>
+
             <p>
-              সম্পাদকীয় কার্যালয়: ২০২ কাজী নজরুল ইসলাম এভিনিউ, কারওয়ান বাজার, ঢাকা-১২১৫।
+              সম্পাদকীয় কার্যালয়: বাড়ি নং- ২৩, ব্লক-এফ,
+              রোড নং-৪, রামপুরা বনশ্রী, ঢাকা।
             </p>
+
             <p>
-              একটি <strong>বেঙ্গল মিডিয়া কর্পোরেশন লিমিটেড</strong>-এর প্রতিষ্ঠান
+              একটি <strong>সানসার ন্যাশনাল গ্রুপ</strong>-এর প্রতিষ্ঠান
             </p>
-            <p>ফোন: +৮৮০-২-৫৫০১৩১১১-১৫, ই-মেইল: news@rtvbd.tv</p>
-            <p>নিউজ রুম: +৮৮০-১৭৮৮-৮৪৬১৬১-৭৩</p>
-            <p>বিজ্ঞাপন: rtvdigitalad@gmail.com</p>
+
+            <p>
+              ফোন: ০১৫১১৮৬৩৮০৯, ই-মেইল:{" "}
+              <a
+                href="mailto:hallo@infomailbd.com"
+                className="hover:text-blue-600 transition"
+              >
+                hallo@infomailbd.com
+              </a>
+            </p>
+
           </address>
 
+          {/* COPYRIGHT */}
           <p className="mt-9 max-w-[528px] max-lg:mx-auto">
-            এই ওয়েব সাইটের সকল কনটেন্টের স্বত্ব সংরক্ষিত। পূর্বানুমতি ব্যতীত কোনো
-            লেখা, ছবি বা তথ্য কপি, বিতরণ বা পুনঃপ্রকাশ করা সম্পূর্ণরূপে নিষিদ্ধ।
+            এই ওয়েব সাইটের সকল কনটেন্টের স্বত্ব সংরক্ষিত।
+            পূর্বানুমতি ব্যতীত কোনো লেখা, ছবি বা তথ্য কপি,
+            বিতরণ বা পুনঃপ্রকাশ করা সম্পূর্ণরূপে নিষিদ্ধ।
           </p>
 
+          {/* FOOTER NAVIGATION */}
           <nav className="mt-6 flex max-w-[528px] flex-wrap justify-center gap-3 max-lg:mx-auto lg:justify-between">
+
             {footerLinks.map((item) => (
               <Link
                 key={item.href}
@@ -104,9 +138,14 @@ const Footer = () => {
                 {item.name}
               </Link>
             ))}
+
           </nav>
 
-          <p className="mt-6 text-[12px]">স্বত্ব: শব্দপথ</p>
+          {/* COPYRIGHT OWNER */}
+          <p className="mt-6 text-[12px]">
+            স্বত্ব: ইনফোমেইল বিডি
+          </p>
+
         </div>
       </div>
     </footer>
