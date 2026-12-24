@@ -71,7 +71,7 @@ const Thumb = ({ item, className }) => (
       alt={item?.title || "news"}
       fill
       unoptimized
-      className="object-cover duration-500 group-hover:scale-105"
+      className="object-fill duration-500 group-hover:scale-105"
     />
   </div>
 );
@@ -94,7 +94,7 @@ const AdBox = async ({ position, className }) => {
   const ad = await getAd(position);
 
   const image = ad && (
-    <Image src={getImage(ad.image)} alt={ad.title} fill unoptimized className="object-cover" />
+      <Image src={getImage(ad.image)} alt={ad.title} fill unoptimized className="object-fill" />
   );
 
   return (
