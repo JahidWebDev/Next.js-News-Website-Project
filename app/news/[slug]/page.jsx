@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
+import { FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
 
 export const dynamic = "force-dynamic";
 
@@ -307,17 +308,31 @@ export default async function NewsDetails({ params }) {
   const [firstPart, restPart] = splitDescription(news.description || "");
 
   // share link (live domain)
-  const shareUrl = encodeURIComponent(
-    `https://infomailbd.com/news/${encodeURIComponent(news.slug || key)}`
-  );
-  const shareLinks = [
-    { label: "f", name: "Facebook", color: "bg-[#1877F2]",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}` },
-    { label: "X", name: "X", color: "bg-black",
-      href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}` },
-    { label: "W", name: "WhatsApp", color: "bg-[#25D366]",
-      href: `https://wa.me/?text=${shareUrl}` },
-  ];
+// Share link (live domain)
+const shareUrl = encodeURIComponent(
+  `https://infomailbd.com/news/${encodeURIComponent(news.slug || key)}`
+);
+
+const shareLinks = [
+  {
+    name: "Facebook",
+    icon: <FaFacebookF />,
+    href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
+  },
+  {
+    name: "Instagram",
+    icon: <FaInstagram />,
+    href: "https://www.instagram.com/",
+  },
+  {
+    name: "X",
+    icon: <FaXTwitter />,
+    href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}`,
+  },
+
+];
+ 
+
 
   return (
     <main className="bg-white text-gray-900">

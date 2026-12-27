@@ -6,7 +6,12 @@ import AdBox from "@/components/News/AdBox";
 export const dynamic = "force-dynamic";
 
 const API = base_api_url.replace(/\/+$/, "");
-
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaXTwitter,
+  FaShare,
+} from "react-icons/fa6";
 // ================= NEWS URL =================
 const hrefOf = (n) =>
   `/${encodeURIComponent(n.category || "news")}/${encodeURIComponent(
@@ -314,13 +319,23 @@ export default async function NewsDetails({ params }) {
     `https://infomailbd.com/${category}/${id}`
   );
   const shareLinks = [
-    { label: "f", name: "Facebook", color: "bg-[#1877F2]",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}` },
-    { label: "X", name: "X", color: "bg-black",
-      href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}` },
-    { label: "W", name: "WhatsApp", color: "bg-[#25D366]",
-      href: `https://wa.me/?text=${shareUrl}` },
-  ];
+  {
+    name: "Facebook",
+    icon: <FaFacebookF />,
+    href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
+  },
+  {
+    name: "Instagram",
+    icon: <FaInstagram />,
+    href: "https://www.instagram.com/",
+  },
+  {
+    name: "X",
+    icon: <FaXTwitter />,
+    href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(news.title)}`,
+  },
+ 
+];
 
   return (
     <main className="bg-white text-gray-900">
@@ -356,20 +371,21 @@ export default async function NewsDetails({ params }) {
                 {formatDate(news.updatedAt || news.date || news.createdAt)}
               </p>
 
-              <div className="flex gap-2">
-                {shareLinks.map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${s.name}-এ share করুন`}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white hover:opacity-85 ${s.color}`}
-                  >
-                    {s.label}
-                  </a>
-                ))}
-              </div>
+             <div className="flex items-center gap-2">
+  {shareLinks.map((item) => (
+    <a
+      key={item.name}
+      href={item.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={item.name}
+      title={item.name}
+      className="w-5 h-5 rounded-full bg-[#333] text-white flex items-center justify-center text-[11px] hover:bg-[#BB131A] transition"
+    >
+      {item.icon}
+    </a>
+  ))}
+</div>
             </div>
 
             {/* ===== NEWS IMAGE & CONTENT ===== */}
