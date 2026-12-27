@@ -14,7 +14,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 export const menuItems = [
   { name: "জাতীয়", slug: "national" },
   { name: "আন্তর্জাতিক", slug: "international" },
-  { name: "শিক্ষা ও স্বাস্থ্য", slug: "education-health" },
+  { name: "শিক্ষা ও স্বাস্থ্য", slug: "educationhealth" },
   { name: "পল্লী বাংলা", slug: "country" },
   { name: "বাণিজ্য-অর্থনীতি", slug: "economy" },
   { name: "উন্নয়ন", slug: "development" },
@@ -33,6 +33,7 @@ export const menuItems = [
   { name: "অপরাধ", slug: "crime" },
   { name: "আইন-আদালত", slug: "law" },
   { name: "চাকরি", slug: "jobs" },
+  { name: "পাঁচমিশালী", slug: "miscellaneous" },
 ];
 
 // Infomail BD social পেজ
@@ -141,7 +142,7 @@ const Header = () => {
           <div className="flex flex-col items-center lg:items-start">
             <p className="text-[15px] leading-[22px] min-h-[22px] text-center text-gray-600">{date}</p>
             {/* logo একটু নিচে: mt-6 (আরও নামাতে mt-8) */}
-            <Link href="/" onClick={closeAll} className="mt-6">
+            <Link href="/" onClick={closeAll} className="mt-10">
               <img src={logo.src} alt="Infomail BD" className="w-[270px] h-auto" />
             </Link>
           </div>

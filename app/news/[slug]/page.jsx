@@ -120,6 +120,7 @@ const categoryNames = {
   international: "আন্তর্জাতিক",
   world: "বিশ্ব",
   country: "পল্লী বাংলা",
+  capital: "রাজধানী",
   economy: "বাণিজ্য-অর্থনীতি",
   development: "উন্নয়ন",
   culture: "শিল্প সংস্কৃতি",
@@ -128,6 +129,7 @@ const categoryNames = {
   entertainment: "বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
+  educationhealth: "শিক্ষা ও স্বাস্থ্য",
   technology: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
   opinion: "মতামত",
@@ -135,7 +137,9 @@ const categoryNames = {
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
-  "social-media": "সোশ্যাল মিডিয়া",
+  pressclub: "প্রেসক্লাব",
+  socialmedia: "সোশ্যাল মিডিয়া",
+  miscellaneous: "পাঁচমিশালী",
 };
 
 function formatDate(value) {
@@ -376,7 +380,7 @@ const shareLinks = [
     target="_blank"
     rel="noopener noreferrer"
     title={item.name}
-    className="w-4 h-4 rounded-full bg-[#3b3b3b] text-white flex items-center justify-center text-[9px] hover:bg-[#c33201] transition-all"
+    className="w-7 h-7 rounded-full bg-[#3b3b3b] text-white flex items-center justify-center text-[9px] hover:bg-[#c33201] transition-all"
   >
     {item.icon}
   </a>
@@ -466,7 +470,7 @@ const shareLinks = [
 
         {/* ===== BOTTOM ADVERTISEMENT ===== */}
         <div className="mt-8 border-y border-gray-200 py-2">
-          <AdBox position="bottom" className="h-[180px] bg-gray-50 md:h-[292px]" />
+          <AdBox position="bottom" className="h-[120px] bg-gray-50 md:h-[220px]" />
         </div>
       </div>
     </main>

@@ -135,6 +135,7 @@ const categoryNames = {
   entertainment: "বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
+  educationhealth: "শিক্ষা ও স্বাস্থ্য",
   technology: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
   opinion: "মতামত",
@@ -142,7 +143,10 @@ const categoryNames = {
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
-  "social-media": "সোশ্যাল মিডিয়া",
+  socialmedia: "সোশ্যাল মিডিয়া",
+  capital: "রাজধানী",
+  pressclub: "প্রেসক্লাব",
+  miscellaneous: "পাঁচমিশালী",
 };
 
 function formatDate(value) {
@@ -380,7 +384,7 @@ export default async function NewsDetails({ params }) {
       rel="noopener noreferrer"
       aria-label={item.name}
       title={item.name}
-      className="w-5 h-5 rounded-full bg-[#333] text-white flex items-center justify-center text-[11px] hover:bg-[#BB131A] transition"
+      className="w-7 h-7 rounded-full bg-[#333] text-white flex items-center justify-center text-[11px] hover:bg-[#BB131A] transition"
     >
       {item.icon}
     </a>
@@ -474,11 +478,11 @@ export default async function NewsDetails({ params }) {
         </div>
 
         {/* ===== BOTTOM ADVERTISEMENT ===== */}
-        <div className="mt-8 border-y border-gray-200 py-2">
-          <div className="flex h-[180px] items-center justify-center bg-gray-50 text-xs text-gray-400 md:h-[292px]">
-            বিজ্ঞাপন
-          </div>
-        </div>
+       <div className="mt-8 border-y border-gray-200 py-2">
+  <div className="flex h-[120px] items-center justify-center bg-gray-50 text-xs text-gray-400 md:h-[200px]">
+    বিজ্ঞাপন
+  </div>
+</div>
       </div>
     </main>
   );
