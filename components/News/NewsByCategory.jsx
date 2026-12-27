@@ -76,7 +76,7 @@ function AdBox({ position, className = "" }) {
     <img
       src={ad.image.startsWith("http") ? ad.image : `${base_api_url}/${ad.image}`}
       alt={ad.title}
-      className="h-full w-full object-cover"
+      className="block h-full w-full object-fill"
     />
   );
 
@@ -97,7 +97,7 @@ function AdBox({ position, className = "" }) {
 function Thumb({ item, className = "" }) {
   return (
     <div className={`overflow-hidden bg-gray-100 ${className}`}>
-      {item.image && <img src={item.image} alt={item.title} className="h-full w-full object-cover" />}
+      {item.image && <img src={item.image} alt={item.title} className="block h-full w-full object-fill" />}
     </div>
   );
 }

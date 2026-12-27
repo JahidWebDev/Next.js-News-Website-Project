@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import Link from "next/link";
 import logofooter from "../images/InfomailLogo.png";
@@ -95,7 +94,7 @@ const Footer = () => {
 
             <p>
               সম্পাদক: <strong>কবীর হোসেন</strong>, প্রকাশক:{" "}
-              <strong>মোঃ সারোয়ার হোসেন</strong>
+              <strong>ফারজানা সিকদার প্রিয়া</strong>
             </p>
 
             <p>
@@ -108,12 +107,16 @@ const Footer = () => {
             </p>
 
             <p>
-              ফোন: ০১৫১১৮৬৩৮০৯, ই-মেইল:{" "}
+              ফোন:{" "}
+              <a href="tel:+8801788149189" className="hover:text-blue-600 transition">
+                +৮৮০ ১৭৮৮১৪৯১৮৯
+              </a>
+              , ই-মেইল:{" "}
               <a
-                href="mailto:hallo@infomailbd.com"
+                href="mailto:news@infomailbd.com"
                 className="hover:text-blue-600 transition"
               >
-                hallo@infomailbd.com
+                news@infomailbd.com
               </a>
             </p>
 

@@ -8,7 +8,8 @@ import { FaXTwitter } from "react-icons/fa6";
 import { FiSearch, FiMenu } from "react-icons/fi";
 import logo from "../images/InfomailLogo.png";
 
-const API = "http://localhost:5000";
+// live server এ .env.production ফাইলে NEXT_PUBLIC_API_URL দিন
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export const menuItems = [
   { name: "জাতীয়", slug: "national" },
@@ -35,10 +36,10 @@ export const menuItems = [
 
 // Infomail BD social পেজ
 const socials = [
-  { label: "Facebook", href: "https://www.facebook.com/share/1FXNZ6bsYt/", Icon: FaFacebookF, bg: "bg-[#1877F2] rounded-full" },
-  { label: "YouTube", href: "https://youtube.com/@infomailbd", Icon: FaYoutube, bg: "bg-[#E60000] rounded-full" },
-  { label: "Instagram", href: "https://www.instagram.com/infomailbd", Icon: FaInstagram, bg: "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] rounded-full" },
-  { label: "X", href: "https://x.com/InfomailBD", Icon: FaXTwitter, bg: "bg-white !text-black rounded-full" },
+  { label: "Facebook", href: "https://www.facebook.com/share/1FXNZ6bsYt/", Icon: FaFacebookF, bg: "bg-[#1877F2]" },
+  { label: "YouTube", href: "https://youtube.com/@infomailbd", Icon: FaYoutube, bg: "bg-[#E60000]" },
+  { label: "Instagram", href: "https://www.instagram.com/infomailbd", Icon: FaInstagram, bg: "bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5]" },
+  { label: "X", href: "https://x.com/InfomailBD", Icon: FaXTwitter, bg: "bg-black" },
 ];
 
 // ইংরেজি ও বাংলা তারিখ (বাংলাদেশের সংশোধিত বাংলা পঞ্জিকা)
@@ -74,7 +75,7 @@ const Header = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
-  const [featured, setFeatured] = useState([]);
+  const [socialNews, setSocialNews] = useState([]);
 
   useEffect(() => {
     setDate(getDateText());
@@ -82,12 +83,14 @@ const Header = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // উপরের ডান পাশের ২টি খবর
+  // "সোশ্যাল মিডিয়া" category-র সর্বশেষ ২টি খবর
   useEffect(() => {
-    fetch(`${API}/api/news?limit=2`)
+    fetch(`${API}/api/news?category=social-media`, { cache: "no-store" })
       .then((res) => res.json())
-      .then((data) => setFeatured((data.news || []).slice(0, 2)))
-      .catch(() => setFeatured([]));
+      .then((data) =>
+        setSocialNews((data.news || []).filter((n) => n.category === "social-media").slice(0, 2))
+      )
+      .catch(() => setSocialNews([]));
   }, []);
 
   useEffect(() => {
@@ -103,7 +106,7 @@ const Header = () => {
           signal: controller.signal,
         });
         const data = await res.json();
-        setResults(data.news || []);
+        setResults((data.news || []).filter((n) => n.category !== "social-media"));
       } catch (error) {
         if (error.name !== "AbortError") setResults([]);
       }
@@ -129,24 +132,22 @@ const Header = () => {
     closeAll();
   };
 
-  const cards = [0, 1].map((i) => featured[i]);
-
   return (
     <header className="w-full text-black">
-      {/* TOP HEADER */}
-      <div className="bg-[#EFF7FD] border-t border-gray-300">
-        <div className="max-w-[1400px] mx-auto px-4 pt-[21px] pb-2 flex justify-between gap-6">
-          {/* বাম পাশ: তারিখ + লোগো */}
-          <div className="flex flex-col items-center lg:items-start w-full lg:w-auto">
-            <p className="text-[15px] leading-[22px] min-h-[22px] text-center">{date}</p>
-            <Link href="/" onClick={closeAll} className="mt-[29px]">
+      {/* TOP HEADER: সাদা background */}
+      <div className="bg-white">
+        <div className="max-w-[1400px] mx-auto px-4 py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col items-center lg:items-start">
+            <p className="text-[15px] leading-[22px] min-h-[22px] text-center text-gray-600">{date}</p>
+            {/* logo একটু নিচে: mt-6 (আরও নামাতে mt-8) */}
+            <Link href="/" onClick={closeAll} className="mt-6">
               <img src={logo.src} alt="Infomail BD" className="w-[270px] h-auto" />
             </Link>
           </div>
 
-          {/* ডান পাশ: সোশ্যাল + খবর */}
-          <div className="hidden lg:flex flex-col items-end">
-            <div className="flex gap-[10px] h-[22px] items-center">
+          {/* ডান পাশ: social icon + সোশ্যাল মিডিয়ার খবর */}
+          <div className="flex flex-col items-center lg:items-end gap-3">
+            <div className="flex gap-2.5">
               {socials.map(({ label, href, Icon, bg }) => (
                 <a
                   key={label}
@@ -154,68 +155,64 @@ const Header = () => {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className={`w-[19px] h-[19px] flex items-center justify-center text-white text-[11px] ${bg}`}
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[15px] transition-transform hover:scale-110 ${bg}`}
                 >
                   <Icon />
                 </a>
               ))}
             </div>
 
-            <div className="flex divide-x divide-gray-400 mt-[7px]">
-              {cards.map((item, i) => (
-                <Link
-                  key={item?._id || i}
-                  href={item ? `/news/${item.slug}` : "/"}
-                  className="flex gap-[9px] pr-[17px] last:pr-0 last:pl-5 group"
-                >
-                  <div className="w-[102px] h-[84px] shrink-0 border border-gray-500 overflow-hidden">
-                    {item?.image && (
-                      <img src={item.image} alt="" className="w-full h-full object-cover" />
-                    )}
-                  </div>
-                  <div className="w-[132px] h-[84px] border border-gray-500 px-2 flex items-center overflow-hidden">
-                    <h3 className="text-[15px] font-semibold leading-snug line-clamp-3 group-hover:text-[#CE2028]">
-                      {item?.title}
-                    </h3>
-                  </div>
-                </Link>
-              ))}
+            {/* ২টি box সবসময় থাকবে */}
+            <div className="flex flex-col sm:flex-row gap-4">
+              {[0, 1].map((i) => {
+                const item = socialNews[i];
+                return (
+                  <Link key={i} href={item ? `/news/${item.slug}` : "/"} className="flex gap-2 group">
+                    <div className="w-[120px] h-[84px] shrink-0 rounded overflow-hidden bg-gray-100">
+                      {item?.image && <img src={item.image} alt="" className="block w-full h-full object-cover object-center" />}
+                    </div>
+                    <div className="w-[140px] h-[84px] flex items-center overflow-hidden">
+                      <h3 className="text-[14px] font-semibold leading-snug line-clamp-3 group-hover:text-[#CE2028]">
+                        {item?.title || "সোশ্যাল মিডিয়া"}
+                      </h3>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
 
-      {/* NAVBAR */}
-      <nav className="relative z-50 bg-[#E8E8E8] border-b border-gray-300 shadow-[0_-3px_8px_rgba(0,0,0,0.08)]">
-        <div className="max-w-[1400px] mx-auto px-4 h-[46px] flex items-center">
-          <div className="flex w-full items-center justify-between gap-4 xl:gap-[45px]">
-            <ul className="hidden lg:flex flex-1 items-center divide-x divide-gray-500 whitespace-nowrap text-[14px] xl:text-[16px] font-medium">
-              {menuItems.slice(0, 10).map((item) => (
-                <li key={item.slug} className="flex-auto text-center first:text-left last:text-right px-2 first:pl-0 last:pr-0">
-                  <Link href={`/news/category/${item.slug}`} className="block leading-[22px] hover:text-[#CE2028]">
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+      {/* NAVBAR: লাল */}
+      <nav className="relative z-50 bg-[#CE2028] text-white">
+        <div className="max-w-[1400px] mx-auto px-4 h-[46px] flex items-center justify-between gap-4 xl:gap-[45px]">
+          <ul className="hidden lg:flex flex-1 items-center divide-x divide-white/40 whitespace-nowrap text-[14px] xl:text-[16px] font-medium">
+            {menuItems.slice(0, 10).map((item) => (
+              <li key={item.slug} className="flex-auto text-center first:text-left last:text-right px-2 first:pl-0 last:pr-0">
+                <Link href={`/news/category/${item.slug}`} className="block leading-[22px] hover:text-yellow-200">
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
-            <div className="flex items-center gap-[14px] ml-auto">
-              <Link href="/live" className="bg-[#CE2028] hover:bg-[#A8141B] text-white text-[16px] w-[58px] h-[30px] flex items-center justify-center rounded">
-                Live
-              </Link>
-              <button aria-label="সার্চ" onClick={() => { setSearchOpen(!searchOpen); setMenuOpen(false); }} className="text-[20px] text-black hover:text-[#CE2028]">
-                <FiSearch />
-              </button>
-              <button aria-label="মেনু" onClick={() => { setMenuOpen(!menuOpen); setSearchOpen(false); }} className="text-[19px] text-black hover:text-[#CE2028]">
-                {menuOpen ? <FaTimes /> : <FiMenu />}
-              </button>
-            </div>
+          <div className="flex items-center gap-[14px] ml-auto">
+            <Link href="/live" className="bg-white text-[#CE2028] hover:bg-gray-100 text-[16px] font-semibold w-[58px] h-[30px] flex items-center justify-center rounded">
+              Live
+            </Link>
+            <button aria-label="সার্চ" onClick={() => { setSearchOpen(!searchOpen); setMenuOpen(false); }} className="text-[20px] hover:text-yellow-200">
+              <FiSearch />
+            </button>
+            <button aria-label="মেনু" onClick={() => { setMenuOpen(!menuOpen); setSearchOpen(false); }} className="text-[19px] hover:text-yellow-200">
+              {menuOpen ? <FaTimes /> : <FiMenu />}
+            </button>
           </div>
         </div>
 
         {/* SEARCH PANEL */}
         {searchOpen && (
-          <div className="absolute top-full left-0 w-full bg-white border-b shadow-xl">
+          <div className="absolute top-full left-0 w-full bg-white text-black border-b shadow-xl">
             <div className="max-w-[600px] mx-auto p-4">
               <form onSubmit={handleSearch} className="flex h-[42px] border rounded-full overflow-hidden">
                 <input
@@ -245,10 +242,10 @@ const Header = () => {
 
         {/* MENU PANEL */}
         {menuOpen && (
-          <div className="absolute top-full left-0 w-full bg-white border-b shadow-xl">
+          <div className="absolute top-full left-0 w-full bg-white text-black border-b shadow-xl max-h-[70vh] overflow-y-auto">
             <div className="max-w-[1400px] mx-auto p-4 grid grid-cols-2 lg:grid-cols-5 gap-3">
               {menuItems.map((item) => (
-                <Link key={item.slug} href={`/news/category/${item.slug}`} onClick={closeAll} className="p-3 border rounded-md text-center text-[17px] font-medium hover:bg-gray-100">
+                <Link key={item.slug} href={`/news/category/${item.slug}`} onClick={closeAll} className="p-3 border rounded-md text-center text-[17px] font-medium hover:border-[#CE2028] hover:text-[#CE2028]">
                   {item.name}
                 </Link>
               ))}
