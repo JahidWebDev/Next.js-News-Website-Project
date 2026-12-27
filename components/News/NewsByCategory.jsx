@@ -11,6 +11,7 @@ const categoryNames = {
   international: "আন্তর্জাতিক",
   world: "বিশ্ব",
   country: "পল্লী বাংলা",
+  capital: "রাজধানী",
   economy: "বাণিজ্য-অর্থনীতি",
   development: "উন্নয়ন",
   culture: "শিল্প সংস্কৃতি",
@@ -18,6 +19,7 @@ const categoryNames = {
   sports: "খেলা",
   entertainment: "বিনোদন",
   education: "শিক্ষা",
+  educationhealth: "শিক্ষা ও স্বাস্থ্য",
   health: "স্বাস্থ্য",
   technology: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
@@ -26,6 +28,9 @@ const categoryNames = {
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
+  pressclub: "প্রেসক্লাব",
+  socialmedia: "সোশ্যাল মিডিয়া",
+  miscellaneous: "পাঁচমিশালী",
 };
 
 const excerpt = (html = "", length = 180) => {

@@ -1,21 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
-import NewsSlider from "@/app/NewsSlider";;
 
 const PLACEHOLDER = "https://placehold.co/600x400/png";
 
-// আপনার database-এর category slug আলাদা হলে শুধু এখানে বদলাবেন
+// Dashboard-এর category value-র সাথে হুবহু মিল থাকতে হবে
 const CATEGORIES = {
-  opinion: "opinion",             // মতামত
-  entertainment: "entertainment", // বিনোদন
-  rural: "rural",                 // পল্লী বাংলা
-  sports: "sports",               // খেলাধুলা
-  mixed: "miscellaneous",         // পাঁচমিশালী
-  economy: "economy",             // বাণিজ্য-অর্থনীতি
-  development: "development",     // উন্নয়ন ও সংগঠন
-  literature: "literature",       // শিল্প-সাহিত্য
-  education: "education",         // শিক্ষা ও স্বাস্থ্য
+  opinion: "opinion",                  // মতামত
+  entertainment: "entertainment",      // বিনোদন
+  rural: "country",                    // পল্লী বাংলা
+  sports: "sports",                    // খেলাধুলা
+  mixed: "miscellaneous",              // পাঁচমিশালী
+  economy: "economy",                  // বাণিজ্য-অর্থনীতি
+  development: "development",          // উন্নয়ন ও সংগঠন
+  literature: "culture",               // শিল্প-সাহিত্য
+  educationHealth: "education-health", // শিক্ষা ও স্বাস্থ্য
+  politics: "politics",                // রাজনীতি
+  international: "international",      // আন্তর্জাতিক
+  pressclub: "pressclub",              // প্রেসক্লাব
+  lifestyle: "lifestyle",              // লাইফস্টাইল
 };
 
 // ================= FETCH =================
@@ -30,51 +33,22 @@ async function getNews(path) {
     return [];
   }
 }
-// ==============================
-const MoreNews = ({ news, start = 0 }) => {
-  const items = news.slice(start, start + 8);
-
-  if (!items.length) return null;
-
-  return (
-    <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {items.map((item, i) => (
-          <ExcerptCard
-            key={key(item, start + i)}
-            item={item}
-          />
-        ))}
-      </div>
-
-      {start + 8 < news.length && (
-        <details className="mt-6">
-          <summary className="list-none cursor-pointer text-center">
-            <span className="inline-block px-6 py-2 border border-gray-400 text-[#111] font-bold hover:bg-[#BB131A] hover:text-white hover:border-[#BB131A] transition cursor-pointer">
-              আরও খবর দেখুন
-            </span>
-          </summary>
-
-          <div className="mt-6">
-            <MoreNews news={news} start={start + 8} />
-          </div>
-        </details>
-      )}
-    </>
-  );
-};
-// ================= LOAD MORE NEWS =================
 
 const getCategory = (category) =>
   getNews(`/api/news/category?category=${encodeURIComponent(category)}`);
 
+// নাম অনুযায়ী data ফেরত দেয়, তাই ক্রম উল্টাপাল্টা হয় না
+async function getAllCategories() {
+  const entries = await Promise.all(
+    Object.entries(CATEGORIES).map(async ([name, slug]) => [name, await getCategory(slug)])
+  );
+  return Object.fromEntries(entries);
+}
+
 async function getAd(position) {
   try {
     const res = await fetch(`${base_api_url}/api/ads?position=${position}`, { cache: "no-store" });
-    if (!res.ok) {
-      console.log("AD API ERROR:", position, res.status);
-      return null;
-    }
+    if (!res.ok) return null;
     const data = await res.json();
     return data?.ads?.find((a) => a.position === position) || null;
   } catch (error) {
@@ -119,7 +93,7 @@ const Thumb = ({ item, className }) => (
       alt={item?.title || "news"}
       fill
       unoptimized
-      className="object-fill duration-500 group-hover:scale-105"
+      className="object-cover duration-500 group-hover:scale-105"
     />
   </div>
 );
@@ -157,23 +131,21 @@ const AdBox = async ({ position, className }) => {
   );
 };
 
-// ছবি উপরে, নিচে title, বিবরণ ও তারিখ
-const ExcerptCard = ({ item, className = "", titleClass = "" }) => (
+const ExcerptCard = ({ item, className = "" }) => (
   <Link href={href(item)} className={`group block ${className}`}>
-    <Thumb item={item} className="w-full aspect-[7/4]" />
+    <Thumb item={item} className="w-full aspect-[16/10]" />
     <div className="px-1">
-      <Title className={`mt-3 text-[17px] leading-[1.55] line-clamp-2 ${titleClass}`}>{item.title}</Title>
+      <Title className="mt-3 text-[17px] leading-[1.55] line-clamp-2">{item.title}</Title>
       <p className="mt-2 text-[14px] leading-[1.7] text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
       <p className="mt-2 text-[13px] text-gray-500">◷ {formatDate(item.date || item.createdAt)}</p>
     </div>
   </Link>
 );
 
-// ছবি উপরে, নিচে ছোট title (বিনোদন ও খেলাধুলা)
 const SmallCard = ({ item }) => (
   <Link href={href(item)} className="group block">
     <div className="relative">
-      <Thumb item={item} className="w-full aspect-[6/5]" />
+      <Thumb item={item} className="w-full aspect-[16/10]" />
       {(item.video || item.videoUrl) && (
         <span className="absolute left-2 bottom-2 w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center text-sm">▶</span>
       )}
@@ -182,52 +154,135 @@ const SmallCard = ({ item }) => (
   </Link>
 );
 
+// বামে ৪টা title box, ডানে ২টা বড় ছবি (পল্লী বাংলা, রাজনীতি)
+const FeatureBlock = ({ news }) => (
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div className="flex flex-col gap-4">
+      {news.slice(2, 6).map((item, i) => (
+        <Link key={key(item, i)} href={href(item)} className="group flex flex-1 items-center border border-gray-300 p-3">
+          <Title className="line-clamp-3">{item.title}</Title>
+        </Link>
+      ))}
+    </div>
+    <div className="md:col-span-2 grid content-start gap-2">
+      {news.slice(0, 2).map((item, i) => (
+        <Link key={key(item, i)} href={href(item)} className="group relative block aspect-[16/10] overflow-hidden">
+          <Thumb item={item} className="!absolute inset-0" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
+            <h3 className="text-center text-white font-bold text-[18px] leading-[1.55] line-clamp-2">{item.title}</h3>
+          </div>
+        </Link>
+      ))}
+    </div>
+  </div>
+);
+
+// বামে title, ডানে ছোট ছবি
+const SideList = ({ news }) => (
+  <div className="divide-y divide-gray-200">
+    {news.map((item, i) => (
+      <Link key={key(item, i)} href={href(item)} className="group flex justify-between items-center gap-3 py-4 first:pt-0">
+        <div className="min-w-0">
+          {item.writerName && <p className="text-[14px] font-bold text-blue-600">{item.writerName}</p>}
+          <Title className="text-[16px] leading-[1.55] line-clamp-3">{item.title}</Title>
+        </div>
+        <Thumb item={item} className="w-[112px] aspect-[16/10]" />
+      </Link>
+    ))}
+  </div>
+);
+
+// বামে ছবি, ডানে title ও বিবরণ (প্রেসক্লাব, উন্নয়ন)
+const RowList = ({ news }) => (
+  <div className="flex flex-col gap-5">
+    {news.slice(0, 3).map((item, i) => (
+      <Link key={key(item, i)} href={href(item)} className="group flex gap-4">
+        <Thumb item={item} className="w-[36%] aspect-[16/10] self-start" />
+        <div className="min-w-0">
+          <Title className="text-[17px] leading-[1.55] line-clamp-2">{item.title}</Title>
+          <p className="mt-1 text-[14px] leading-[1.7] text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
+          <p className="mt-1 text-[13px] text-gray-500">◷ {formatDate(item.date || item.createdAt)}</p>
+        </div>
+      </Link>
+    ))}
+  </div>
+);
+
+// বামে list, ডানে বড় ছবি (লাইফস্টাইল, শিল্প-সাহিত্য)
+const ListWithPoster = ({ news }) => (
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <SideList news={news.slice(1, 5)} />
+    {news[0] && (
+      <Link href={href(news[0])} className="group relative block self-start aspect-[16/10] overflow-hidden">
+        <Thumb item={news[0]} className="!absolute inset-0" />
+        <h3 className="absolute inset-x-4 bottom-4 bg-black/60 p-3 text-center text-[18px] leading-[1.55] font-bold text-white line-clamp-2">
+          {news[0].title}
+        </h3>
+      </Link>
+    )}
+  </div>
+);
+
+const MoreButton = () => (
+  <summary className="list-none cursor-pointer text-center">
+    <span className="inline-block px-6 py-2 border border-gray-400 text-[#111] font-bold hover:bg-[#BB131A] hover:text-white hover:border-[#BB131A] transition">
+      আরও খবর দেখুন
+    </span>
+  </summary>
+);
+
+const MoreNews = ({ news, start }) => (
+  <details className="mt-6">
+    <MoreButton />
+    <div className="mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {news.slice(start, start + 8).map((item, i) => (
+          <ExcerptCard key={key(item, i)} item={item} />
+        ))}
+      </div>
+      {start + 8 < news.length && <MoreNews news={news} start={start + 8} />}
+    </div>
+  </details>
+);
+
 // ================= MAIN PAGE =================
 const HomePage = async () => {
-  const [all, opinion, entertainment, rural, sports, mixed, economy, development, literature, education, national, politics, international, pressclub, lifestyle] =
-    await Promise.all([
-      getNews("/api/news"), ...Object.values(CATEGORIES).map(getCategory),
-      ...["national", "politics", "international", "pressclub", "lifestyle"].map(getCategory),
-    ]);
-
+  const [all, c] = await Promise.all([getNews("/api/news"), getAllCategories()]);
   const hero = all[0];
 
   return (
     <main className="min-h-screen bg-white">
       <div className="max-w-[1400px] mx-auto px-4 py-5">
         {/* HERO */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section className="grid grid-cols-1 lg:grid-cols-[5.5fr_4fr_2.5fr] gap-6">
           {hero && (
-            <Link href={href(hero)} className="group block lg:col-span-5">
+            <Link href={href(hero)} className="group block min-w-0">
               <Thumb item={hero} className="w-full aspect-[16/10]" />
               <Title className="mt-3 text-[22px] lg:text-[28px] leading-[1.45] line-clamp-3">{hero.title}</Title>
               <p className="mt-2 text-[15px] leading-[1.7] text-gray-700 line-clamp-2">{cleanText(hero.description)}</p>
             </Link>
           )}
-          <div className="lg:col-span-4 divide-y divide-gray-200 lg:border-r lg:border-gray-200 lg:pr-6">
+          <div className="min-w-0 divide-y divide-gray-200 lg:border-r lg:border-gray-200 lg:pr-6">
             {all.slice(1, 4).map((item, i) => (
               <Link key={key(item, i)} href={href(item)} className="group flex gap-4 py-4 first:pt-0">
-                <Thumb item={item} className="w-[44%] aspect-[4/3]" />
+                <Thumb item={item} className="w-[44%] aspect-[16/10]" />
                 <Title className="self-center text-[18px] leading-[1.55] line-clamp-3">{item.title}</Title>
               </Link>
             ))}
           </div>
-          <AdBox position="sidebar" className="w-full max-w-[323px] mx-auto aspect-[4/7] lg:max-w-none lg:col-span-3 lg:self-start" />
+          <AdBox position="sidebar" className="w-full max-w-[323px] mx-auto aspect-[4/7] lg:max-w-none lg:self-start" />
         </section>
 
-        {/* BANNER AD */}
         <AdBox position="banner" className="my-8 w-full aspect-[38/5]" />
 
-       
-      <div className="max-w-[1400px] mx-auto px-4 py-6">
-        {/* screenshot design শুরু */}
+        {/* মতামত + বিনোদন */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
           <div className="lg:col-span-7 lg:border-r lg:border-gray-200 lg:pr-6 min-w-0">
             <Heading title="মতামত" slug={CATEGORIES.opinion} />
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-              {opinion.slice(0, 6).map((item, i) => (
+              {c.opinion.slice(0, 6).map((item, i) => (
                 <Link key={key(item, i)} href={href(item)} className="group flex items-center gap-3">
-                  <Thumb item={item} className="w-[64px] h-[64px]" />
+                  <Thumb item={item} className="w-[96px] aspect-[16/10]" />
                   <Title className="text-[15px] leading-[1.55] line-clamp-3">{item.title}</Title>
                 </Link>
               ))}
@@ -236,241 +291,133 @@ const HomePage = async () => {
           <div className="lg:col-span-5">
             <Heading title="বিনোদন" slug={CATEGORIES.entertainment} />
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {entertainment.slice(0, 3).map((item, i) => (
+              {c.entertainment.slice(0, 3).map((item, i) => (
                 <SmallCard key={key(item, i)} item={item} />
               ))}
             </div>
           </div>
         </section>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-          <div className="lg:col-span-7">
-            <Heading title="পল্লী বাংলা" slug={CATEGORIES.rural} />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex flex-col gap-4">
-                {rural.slice(2, 6).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group flex flex-1 items-center border border-gray-300 p-3">
-                    <Title className="line-clamp-3">{item.title}</Title>
-                  </Link>
-                ))}
-              </div>
-              <div className="md:col-span-2 grid grid-rows-2 gap-2">
-                {rural.slice(0, 2).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group relative block min-h-[200px] overflow-hidden">
-                    <Thumb item={item} className="!absolute inset-0" />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
-                      <h3 className="text-center text-white font-bold text-[18px] leading-[1.55] line-clamp-2">{item.title}</h3>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+        {/* পল্লী বাংলা + খেলাধুলা + পাঁচমিশালী */}
+       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+  <div className="lg:col-span-7">
+    <Heading title="পল্লী বাংলা" slug={CATEGORIES.rural} />
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      {c.rural.slice(0, 4).map((item, i) => (
+        <Link key={key(item, i)} href={href(item)} className="group relative block aspect-[16/10] overflow-hidden">
+          <Thumb item={item} className="!absolute inset-0" />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
+            <h3 className="text-center text-white font-bold text-[18px] leading-[1.55] line-clamp-2">
+              {item.title}
+            </h3>
           </div>
-          <div className="lg:col-span-2">
-            <Heading title="খেলাধুলা" slug={CATEGORIES.sports} />
-            <div className="flex flex-col gap-4">
-              {sports.slice(0, 2).map((item, i) => (
-                <SmallCard key={key(item, i)} item={item} />
-              ))}
-            </div>
-          </div>
-          <div className="lg:col-span-3">
-            <Heading title="পাঁচমিশালী" slug={CATEGORIES.mixed} right />
-            <div className="divide-y divide-gray-200">
-              {mixed.slice(0, 4).map((item, i) => (
-                <Link key={key(item, i)} href={href(item)} className="group flex justify-between gap-3 py-4 first:pt-0">
-                  <Title className="line-clamp-3">{item.title}</Title>
-                  <Thumb item={item} className="w-[90px] h-[80px]" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* বাণিজ্য-অর্থনীতি + AD */}
-        <section className="mb-6">
+        </Link>
+      ))}
+    </div>
+  </div>
+  <div className="lg:col-span-2">
+    <Heading title="খেলাধুলা" slug={CATEGORIES.sports} />
+    <div className="flex flex-col gap-4">
+      {c.sports.slice(0, 2).map((item, i) => (
+        <SmallCard key={key(item, i)} item={item} />
+      ))}
+    </div>
+  </div>
+  <div className="lg:col-span-3">
+    <Heading title="পাঁচমিশালী" slug={CATEGORIES.mixed} right />
+    <SideList news={c.mixed.slice(0, 4)} />
+  </div>
+</section>
+        {/* বাণিজ্য-অর্থনীতি */}
+        <section className="mb-8">
           <Heading title="বাণিজ্য-অর্থনীতি" slug={CATEGORIES.economy} />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {economy.slice(0, 3).map((item, i) => (
+            {c.economy.slice(0, 3).map((item, i) => (
               <ExcerptCard key={key(item, i)} item={item} />
             ))}
             <AdBox position="economy" className="w-full aspect-[7/8] self-start lg:col-start-4" />
           </div>
         </section>
-      </div>
 
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-          <div className="lg:col-span-8 min-w-0">
-            <Heading title="রাজনীতি" slug={"politics"} />
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="flex flex-col gap-4">
-                {politics.slice(2, 6).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group flex flex-1 items-center border border-gray-300 p-3">
-                    <Title className="line-clamp-3">{item.title}</Title>
-                  </Link>
-                ))}
-              </div>
-              <div className="md:col-span-2 grid grid-rows-2 gap-2">
-                {politics.slice(0, 2).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group relative block min-h-[200px] overflow-hidden">
-                    <Thumb item={item} className="!absolute inset-0" />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-4 pt-12">
-                      <h3 className="text-center text-white font-bold text-[18px] leading-[1.55] line-clamp-2">{item.title}</h3>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+        {/* রাজনীতি + আন্তর্জাতিক */}
+    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+  <div className="lg:col-span-8 min-w-0">
+    <Heading title="রাজনীতি" slug={CATEGORIES.politics} />
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-2">
+      {c.politics.slice(0, 3).map((item, i) => (
+        <Link
+          key={key(item, i)}
+          href={href(item)}
+          className={`group relative block overflow-hidden aspect-[16/10] ${
+            i === 0 ? "md:col-start-2 md:row-start-1 md:row-span-2 md:aspect-auto md:h-full" : "md:col-start-1"
+          }`}
+        >
+          <Thumb item={item} className="!absolute inset-0" />
+          <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent ${i === 0 ? "p-4 pt-16" : "p-2 pt-8"}`}>
+            <h3 className={`text-center text-white font-bold leading-[1.55] line-clamp-2 ${i === 0 ? "text-[22px]" : "text-[14px]"}`}>
+              {item.title}
+            </h3>
           </div>
-          <div className="lg:col-span-4 min-w-0">
-            <Heading title="আন্তর্জাতিক" slug={"international"} />
-            <div className="divide-y divide-gray-200">
-              {international.slice(0, 4).map((item, i) => (
-                <Link key={key(item, i)} href={href(item)} className="group flex justify-between gap-3 py-4 first:pt-0">
-                  <Title className="line-clamp-3">{item.title}</Title>
-                  <Thumb item={item} className="w-[90px] h-[80px]" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
+        </Link>
+      ))}
+    </div>
+  </div>
+  <div className="lg:col-span-4 min-w-0">
+    <Heading title="আন্তর্জাতিক" slug={CATEGORIES.international} />
+    <SideList news={c.international.slice(0, 4)} />
+  </div>
+</section>
       </div>
 
       {/* প্রেসক্লাব + লাইফস্টাইল */}
       <div className="bg-[#eef8f7] py-6">
         <div className="max-w-[1400px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-6">
-            <Heading title="প্রেসক্লাব" slug="pressclub" />
-            <div className="flex flex-col gap-5">
-              {pressclub.slice(0, 3).map((item, i) => (
-                <Link key={key(item, i)} href={href(item)} className="group flex gap-4">
-                  <Thumb item={item} className="w-[36%] aspect-[16/10] self-start" />
-                  <div className="min-w-0">
-                    <Title className="text-[18px] leading-[1.55] line-clamp-2">{item.title}</Title>
-                    <p className="mt-1 text-[15px] leading-[1.7] text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <Heading title="প্রেসক্লাব" slug={CATEGORIES.pressclub} />
+            <RowList news={c.pressclub} />
           </div>
           <div className="lg:col-span-6">
-            <Heading title="লাইফস্টাইল" slug="lifestyle" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="divide-y divide-gray-200">
-                {lifestyle.slice(1, 5).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group flex justify-between gap-3 py-4 first:pt-0">
-                    <div>
-                      {item.writerName && <p className="text-[14px] font-bold text-blue-600">{item.writerName}</p>}
-                      <Title className="text-[16px] leading-[1.55] line-clamp-2">{item.title}</Title>
-                    </div>
-                    <Thumb item={item} className="w-[76px] h-[76px]" />
-                  </Link>
-                ))}
-              </div>
-              {lifestyle[0] && (
-                <Link href={href(lifestyle[0])} className="group relative block min-h-[420px] overflow-hidden">
-                  <Thumb item={lifestyle[0]} className="!absolute inset-0" />
-                  <h3 className="absolute inset-x-4 bottom-4 bg-black/60 p-3 text-center text-[18px] leading-[1.55] font-bold text-white line-clamp-2">
-                    {lifestyle[0].title}
-                  </h3>
-                </Link>
-              )}
-            </div>
+            <Heading title="লাইফস্টাইল" slug={CATEGORIES.lifestyle} />
+            <ListWithPoster news={c.lifestyle} />
           </div>
         </div>
       </div>
-
-      
 
       {/* উন্নয়ন ও সংগঠন + শিল্প-সাহিত্য */}
       <div className="bg-[#eef8f7] py-5">
         <div className="max-w-[1400px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-6">
             <Heading title="উন্নয়ন ও সংগঠন" slug={CATEGORIES.development} />
-            <div className="flex flex-col gap-5">
-              {development.slice(0, 3).map((item, i) => (
-                <Link key={key(item, i)} href={href(item)} className="group flex gap-4">
-                  <Thumb item={item} className="w-[36%] aspect-[16/10] self-start" />
-                  <div className="min-w-0">
-                    <Title className="text-[17px] leading-[1.55] line-clamp-2">{item.title}</Title>
-                    <p className="mt-1 text-[14px] leading-[1.7] text-gray-600 line-clamp-3">{cleanText(item.description)}</p>
-                    <p className="mt-1 text-[13px] text-gray-500">◷ {formatDate(item.date || item.createdAt)}</p>
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <RowList news={c.development} />
           </div>
           <div className="lg:col-span-6">
             <Heading title="শিল্প-সাহিত্য" slug={CATEGORIES.literature} />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div className="divide-y divide-gray-200">
-                {literature.slice(1, 5).map((item, i) => (
-                  <Link key={key(item, i)} href={href(item)} className="group flex justify-between items-center gap-3 py-4 first:pt-0">
-                    <div>
-                      <p className="text-[16px] font-bold text-blue-600">{item.writerName}</p>
-                      <Title className="text-[15px] leading-[1.55] line-clamp-2">{item.title}</Title>
-                    </div>
-                    <Thumb item={item} className="w-[70px] h-[70px] border border-gray-400" />
-                  </Link>
-                ))}
-              </div>
-              {literature[0] && (
-                <Link href={href(literature[0])} className="group relative block min-h-[420px] overflow-hidden">
-                  <Thumb item={literature[0]} className="!absolute inset-0" />
-                  <h3 className="absolute inset-x-6 bottom-4 bg-black/50 p-2 text-center text-[17px] leading-[1.55] font-bold text-white line-clamp-2">
-                    {literature[0].title}
-                  </h3>
-                </Link>
-              )}
-            </div>
+            <ListWithPoster news={c.literature} />
           </div>
         </div>
       </div>
 
       <div className="max-w-[1400px] mx-auto px-4 py-6">
-        {/* শিক্ষা ও স্বাস্থ্য - grid */}
-     
-
-        {/* শিক্ষা ও স্বাস্থ্য - slider */}
+        {/* শিক্ষা ও স্বাস্থ্য */}
         <section>
-          <Heading title="শিক্ষা ও স্বাস্থ্য" slug={CATEGORIES.education} />
-          <NewsSlider>
-            {(education.length > 4 ? education.slice(4, 12) : education).map((item, i) => (
-              <ExcerptCard
-                key={key(item, i)}
-                item={item}
-                className="shrink-0 snap-start w-full sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-3rem)/4)] bg-[#eef6fb] pb-3 text-center"
-              />
+          <Heading title="শিক্ষা ও স্বাস্থ্য" slug={CATEGORIES.educationHealth} />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {c.educationHealth.slice(0, 8).map((item, i) => (
+              <ExcerptCard key={key(item, i)} item={item} />
             ))}
-          </NewsSlider>
+          </div>
         </section>
+
         {/* আরও খবর */}
-       {/* আরও খবর */}
-{/* আরও খবর */}
-<section className="mt-8">
-  <Heading title="আরও খবর" />
-
-  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    {all.slice(4, 12).map((item, i) => (
-      <ExcerptCard key={key(item, i)} item={item} />
-    ))}
-  </div>
-
-  {all.length > 12 && (
-    <details className="mt-6">
-      <summary className="list-none cursor-pointer text-center">
-        <span className="inline-block px-6 py-2 border border-gray-400 text-[#111] font-bold hover:bg-[#BB131A] hover:text-white hover:border-[#BB131A] transition cursor-pointer">
-          আরও খবর দেখুন
-        </span>
-      </summary>
-
-      <div className="mt-6">
-        <MoreNews news={all} start={12} />
-      </div>
-    </details>
-  )}
-</section>
+        <section className="mt-8">
+          <Heading title="আরও খবর" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {all.slice(4, 12).map((item, i) => (
+              <ExcerptCard key={key(item, i)} item={item} />
+            ))}
+          </div>
+          {all.length > 12 && <MoreNews news={all} start={12} />}
+        </section>
       </div>
     </main>
   );

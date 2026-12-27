@@ -14,6 +14,7 @@ const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 export const menuItems = [
   { name: "জাতীয়", slug: "national" },
   { name: "আন্তর্জাতিক", slug: "international" },
+  { name: "শিক্ষা ও স্বাস্থ্য", slug: "education-health" },
   { name: "পল্লী বাংলা", slug: "country" },
   { name: "বাণিজ্য-অর্থনীতি", slug: "economy" },
   { name: "উন্নয়ন", slug: "development" },

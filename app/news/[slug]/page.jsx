@@ -369,18 +369,18 @@ const shareLinks = [
               </p>
 
               <div className="flex gap-2">
-                {shareLinks.map((s) => (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${s.name}-এ share করুন`}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white hover:opacity-85 ${s.color}`}
-                  >
-                    {s.label}
-                  </a>
-                ))}
+              {shareLinks.map((item) => (
+  <a
+    key={item.name}
+    href={item.href}
+    target="_blank"
+    rel="noopener noreferrer"
+    title={item.name}
+    className="w-4 h-4 rounded-full bg-[#3b3b3b] text-white flex items-center justify-center text-[9px] hover:bg-[#c33201] transition-all"
+  >
+    {item.icon}
+  </a>
+))}
               </div>
             </div>
 
