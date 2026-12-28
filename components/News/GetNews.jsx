@@ -409,15 +409,15 @@ const HomePage = async () => {
         </section>
 
         {/* আরও খবর */}
-        <section className="mt-8">
-          <Heading title="আরও খবর" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {all.slice(4, 12).map((item, i) => (
-              <ExcerptCard key={key(item, i)} item={item} />
-            ))}
-          </div>
-          {all.length > 12 && <MoreNews news={all} start={12} />}
-        </section>
+       <section className="mt-8 mb-16">
+  <Heading title="আরও খবর" />
+  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {all.slice(4, 12).map((item, i) => (
+      <ExcerptCard key={key(item, i)} item={item} />
+    ))}
+  </div>
+  {all.length > 12 && <MoreNews news={all} start={12} />}
+</section>
       </div>
     </main>
   );

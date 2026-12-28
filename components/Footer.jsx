@@ -48,7 +48,7 @@ const footerLinks = [
 
 const Footer = () => {
   return (
-    <footer className="mt-16 w-full bg-[#f6f6f6] text-black">
+    <footer className="w-full bg-[#f6f6f6] text-black">
       <div className="mx-auto grid max-w-[1054px] grid-cols-1 px-4 py-12 lg:grid-cols-[375px_1fr] lg:pb-[118px] lg:pt-16">
 
         {/* LEFT: LOGO + SOCIAL */}
@@ -98,8 +98,7 @@ const Footer = () => {
             </p>
 
             <p>
-              সম্পাদকীয় কার্যালয়: বাড়ি নং- ২৩, ব্লক-এফ,
-              রোড নং-৪, রামপুরা বনশ্রী, ঢাকা।
+              বাড়ি নং- ২৭, ব্লক-এফ, রোড নং-৪, রামপুরা বনশ্রী, ঢাকা।
             </p>
 
             <p>

@@ -339,7 +339,7 @@ const shareLinks = [
 
 
   return (
-    <main className="bg-white text-gray-900">
+    <main className="bg-white mb-10 text-gray-900">
       {/* ===== TOP ADVERTISEMENT ===== */}
       <div className="border-b-2 border-gray-300 py-4">
         <AdBox

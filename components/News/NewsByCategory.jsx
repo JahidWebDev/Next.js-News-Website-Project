@@ -152,7 +152,7 @@ const NewsByCategory = ({ category }) => {
   const href = (item) => `/${category}/${item._id}`;
 
   return (
-    <section className="bg-white text-black">
+    <section className="bg-white mb-10  text-black">
       {/* উপরের বিজ্ঞাপন */}
       <div className="border-b border-gray-300 px-4 py-4">
         <AdBox position="banner" className="mx-auto aspect-[8] w-full max-w-[1120px]" />

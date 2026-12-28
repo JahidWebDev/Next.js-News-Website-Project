@@ -342,7 +342,7 @@ export default async function NewsDetails({ params }) {
 ];
 
   return (
-    <main className="bg-white text-gray-900">
+    <main className="mb-10 bg-white text-gray-900">
       {/* ===== TOP ADVERTISEMENT ===== */}
       <div className="border-b-2 border-gray-300 py-4">
         <AdBox
