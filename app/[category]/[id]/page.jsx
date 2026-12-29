@@ -388,7 +388,7 @@ export default async function NewsDetails({ params }) {
               <div>
                 {(news.reporter || news.location) && (
                   <div className="mb-3">
-                    <span className="mb-3 block h-1.5 w-8 bg-gray-300" />
+                    <span className="mb-3 block h-1.5 w-8 " />
                     <p className="flex flex-wrap items-baseline gap-2">
                       {news.reporter && (
                         <span className="text-[15px] font-bold text-gray-900">

@@ -2,7 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
-import { FaFacebookF, FaInstagram, FaXTwitter } from "react-icons/fa6";
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaXTwitter,
+  FaCamera,
+} from "react-icons/fa6";
 
 export const dynamic = "force-dynamic";
 
@@ -130,6 +135,7 @@ const categoryNames = {
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
   "education-health": "শিক্ষা ও স্বাস্থ্য",
+  educationhealth: "শিক্ষা ও স্বাস্থ্য",
   technology: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
   opinion: "মতামত",
@@ -311,32 +317,28 @@ export default async function NewsDetails({ params }) {
 
   const [firstPart, restPart] = splitDescription(news.description || "");
 
-  // share link (live domain)
-// Share link (live domain)
-const shareUrl = encodeURIComponent(
-  `https://infomailbd.com/news/${encodeURIComponent(news.slug || key)}`
-);
+  // Share link (live domain)
+  const shareUrl = encodeURIComponent(
+    `https://infomailbd.com/news/${encodeURIComponent(news.slug || key)}`
+  );
 
-const shareLinks = [
-  {
-    name: "Facebook",
-    icon: <FaFacebookF />,
-    href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
-  },
-  {
-    name: "Instagram",
-    icon: <FaInstagram />,
-    href: "https://www.instagram.com/",
-  },
-  {
-    name: "X",
-    icon: <FaXTwitter />,
-    href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}`,
-  },
-
-];
- 
-
+  const shareLinks = [
+    {
+      name: "Facebook",
+      icon: <FaFacebookF />,
+      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
+    },
+    {
+      name: "Instagram",
+      icon: <FaInstagram />,
+      href: "https://www.instagram.com/",
+    },
+    {
+      name: "X",
+      icon: <FaXTwitter />,
+      href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}`,
+    },
+  ];
 
   return (
     <main className="bg-white mb-10 text-gray-900">
@@ -366,42 +368,69 @@ const shareLinks = [
               {news.title}
             </h1>
 
-            <div className="mt-4 flex items-center justify-between border-b border-gray-200 pb-3">
-              <p className="text-sm text-gray-600">
-                আপডেট:{" "}
-                {formatDate(news.updatedAt || news.date || news.createdAt)}
-              </p>
+            {/* ===== REPORTER, LOCATION, DATE, SHARE ===== */}
+            <div className="mt-4 flex items-end justify-between gap-3 border-b border-gray-200 pb-3">
+              <div>
+                {(news.reporter || news.location) && (
+                  <p className="mb-1 flex flex-wrap items-baseline gap-2">
+                    {news.reporter && (
+                      <span className="text-[15px] font-bold text-gray-900">
+                        {news.reporter}
+                      </span>
+                    )}
+                    {news.location && (
+                      <span className="text-[13px] text-gray-500">
+                        {news.location}
+                      </span>
+                    )}
+                  </p>
+                )}
+
+                <p className="text-sm text-gray-600">
+                  আপডেট:{" "}
+                  {formatDate(news.updatedAt || news.date || news.createdAt)}
+                </p>
+              </div>
 
               <div className="flex gap-2">
-              {shareLinks.map((item) => (
-  <a
-    key={item.name}
-    href={item.href}
-    target="_blank"
-    rel="noopener noreferrer"
-    title={item.name}
-    className="w-7 h-7 rounded-full bg-[#3b3b3b] text-white flex items-center justify-center text-[9px] hover:bg-[#c33201] transition-all"
-  >
-    {item.icon}
-  </a>
-))}
+                {shareLinks.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title={item.name}
+                    className="w-7 h-7 rounded-full bg-[#3b3b3b] text-white flex items-center justify-center text-[9px] hover:bg-[#c33201] transition-all"
+                  >
+                    {item.icon}
+                  </a>
+                ))}
               </div>
             </div>
 
             {/* ===== NEWS IMAGE & CONTENT ===== */}
             <div className="mx-auto max-w-[700px] pt-6">
-              {news.image && (
-                <figure>
-                  {/* ছবি নিজের আসল অনুপাতে বসবে: কাটবে না, চ্যাপ্টা হবে না */}
-                  <img src={news.image} alt={news.title} className="block h-auto w-full" />
+             {news.image && (
+ <figure className="border-b border-gray-200 pb-4">
+  {/* ছবি পুরো চওড়ায়, আসল অনুপাতে */}
+  <img
+    src={news.image}
+    alt={news.title}
+    className="block h-auto w-full"
+  />
 
-                  {news.imageSource && (
-                    <figcaption className="mt-2 text-right text-sm text-gray-600">
-                      ছবি: {news.imageSource}
-                    </figcaption>
-                  )}
-                </figure>
-              )}
+  {/* ===== IMAGE CAPTION ===== */}
+  {(news.imageCaption || news.imageSource) && (
+    <figcaption className="flex items-center gap-2 border-b border-l-2 border-b-gray-200 border-l-orange-400 bg-gray-50 px-3 py-2.5 text-sm italic text-gray-500">
+      <FaCamera className="shrink-0" aria-hidden="true" />
+      <span>
+        {news.imageCaption}
+        {news.imageSource && ` © ${news.imageSource}`}
+      </span>
+    </figcaption>
+  )}
+</figure>
+)}
 
               {/* First Part */}
               <div
@@ -464,7 +493,6 @@ const shareLinks = [
             {[0, 1].map((i) => (
               <SideCard key={i} item={world[i]} />
             ))}
-
           </aside>
         </div>
 
