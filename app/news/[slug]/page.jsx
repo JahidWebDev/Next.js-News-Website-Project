@@ -129,7 +129,7 @@ const categoryNames = {
   entertainment: "বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
-  educationhealth: "শিক্ষা ও স্বাস্থ্য",
+  "education-health": "শিক্ষা ও স্বাস্থ্য",
   technology: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
   opinion: "মতামত",
@@ -138,7 +138,7 @@ const categoryNames = {
   law: "আইন-আদালত",
   jobs: "চাকরি",
   pressclub: "প্রেসক্লাব",
-  socialmedia: "সোশ্যাল মিডিয়া",
+  "social-media": "সোশ্যাল মিডিয়া",
   miscellaneous: "পাঁচমিশালী",
 };
 

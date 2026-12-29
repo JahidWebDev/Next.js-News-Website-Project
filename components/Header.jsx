@@ -138,18 +138,18 @@ const Header = () => {
     <header className="w-full text-black">
       {/* TOP HEADER: সাদা background */}
       <div className="bg-white">
-        <div className="max-w-[1400px] mx-auto px-4 py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
+        <div className="max-w-[1400px] mx-auto px-4 py-3 lg:py-5 flex flex-col lg:flex-row items-center justify-between gap-4">
           <div className="flex flex-col items-center lg:items-start">
-            <p className="text-[15px] leading-[22px] min-h-[22px] text-center text-gray-600">{date}</p>
-            {/* logo একটু নিচে: mt-6 (আরও নামাতে mt-8) */}
-            <Link href="/" onClick={closeAll} className="mt-10">
-              <img src={logo.src} alt="Infomail BD" className="w-[270px] h-auto" />
+            <p className="text-[12px] sm:text-[15px] leading-[22px] min-h-[22px] text-center text-gray-600">{date}</p>
+            {/* mobile এ mt-4, desktop এ mt-12 */}
+            <Link href="/" onClick={closeAll} className="mt-2 lg:mt-12">
+              <img src={logo.src} alt="Infomail BD" className="w-[190px] sm:w-[270px] h-auto" />
             </Link>
           </div>
 
-          {/* ডান পাশ: social icon + সোশ্যাল মিডিয়ার খবর */}
-          <div className="flex flex-col items-center lg:items-end gap-3">
-            <div className="flex gap-2.5">
+          {/* ডান পাশ: mobile এ মাঝখানে, desktop এ ডানে */}
+          <div className="flex flex-col items-center lg:items-end gap-3 w-full lg:w-auto">
+            <div className="flex justify-center gap-2.5">
               {socials.map(({ label, href, Icon, bg }) => (
                 <a
                   key={label}
@@ -165,16 +165,16 @@ const Header = () => {
             </div>
 
             {/* ২টি box সবসময় থাকবে */}
-            <div className="flex flex-col sm:flex-row gap-4">
+            <div className="grid grid-cols-2 gap-3 w-full max-w-[280px] sm:flex sm:justify-center sm:gap-4 sm:max-w-none lg:w-auto">
               {[0, 1].map((i) => {
                 const item = socialNews[i];
                 return (
-                  <Link key={i} href={item ? `/news/${item.slug}` : "/"} className="flex gap-2 group">
-                    <div className="w-[120px] h-[84px] shrink-0 rounded overflow-hidden bg-gray-100">
+                  <Link key={i} href={item ? `/news/${item.slug}` : "/"} className="group flex flex-col gap-1 min-w-0 sm:flex-row sm:gap-2 sm:w-[268px]">
+                    <div className="w-full aspect-[16/10] sm:w-[120px] sm:h-[84px] sm:aspect-auto shrink-0 rounded overflow-hidden bg-gray-100">
                       {item?.image && <img src={item.image} alt="" className="block w-full h-full object-cover object-center" />}
                     </div>
-                    <div className="w-[140px] h-[84px] flex items-center overflow-hidden">
-                      <h3 className="text-[14px] font-semibold leading-snug line-clamp-3 group-hover:text-[#CE2028]">
+                    <div className="w-full sm:w-[140px] sm:h-[84px] flex items-start sm:items-center overflow-hidden">
+                      <h3 className="text-[12px] sm:text-[14px] font-semibold leading-snug line-clamp-2 sm:line-clamp-3 group-hover:text-[#CE2028]">
                         {item?.title || "সোশ্যাল মিডিয়া"}
                       </h3>
                     </div>
@@ -189,17 +189,18 @@ const Header = () => {
       {/* NAVBAR: লাল */}
       <nav className="relative z-50 bg-[#CE2028] text-white">
         <div className="max-w-[1400px] mx-auto px-4 h-[46px] flex items-center justify-between gap-4 xl:gap-[45px]">
-          <ul className="hidden lg:flex flex-1 items-center divide-x divide-white/40 whitespace-nowrap text-[14px] xl:text-[16px] font-medium">
+          {/* mobile এ ডানে-বামে swipe হবে */}
+          <ul className="flex flex-1 min-w-0 h-full items-center divide-x divide-white/40 whitespace-nowrap overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-[14px] xl:text-[16px] font-medium">
             {menuItems.slice(0, 10).map((item) => (
-              <li key={item.slug} className="flex-auto text-center first:text-left last:text-right px-2 first:pl-0 last:pr-0">
-                <Link href={`/news/category/${item.slug}`} className="block leading-[22px] hover:text-yellow-200">
+              <li key={item.slug} className="shrink-0 lg:shrink lg:flex-auto text-center first:text-left last:text-right px-3 lg:px-2 first:pl-0 last:pr-0">
+                <Link href={`/news/category/${item.slug}`} onClick={closeAll} className="block leading-[22px] hover:text-yellow-200">
                   {item.name}
                 </Link>
               </li>
             ))}
           </ul>
 
-          <div className="flex items-center gap-[14px] ml-auto">
+          <div className="flex shrink-0 items-center gap-[14px] ml-auto">
             <Link href="/live" className="bg-white text-[#CE2028] hover:bg-gray-100 text-[16px] font-semibold w-[58px] h-[30px] flex items-center justify-center rounded">
               Live
             </Link>

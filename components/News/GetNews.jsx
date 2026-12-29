@@ -340,33 +340,43 @@ const HomePage = async () => {
         </section>
 
         {/* রাজনীতি + আন্তর্জাতিক */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-          <div className="lg:col-span-8 min-w-0">
-            <Heading title="রাজনীতি" slug={CATEGORIES.politics} />
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-2">
-              {c.politics.slice(0, 3).map((item, i) => (
-                <Link
-                  key={key(item, i)}
-                  href={href(item)}
-                  className={`group relative block overflow-hidden aspect-[16/10] ${
-                    i === 0 ? "md:col-start-2 md:row-start-1 md:row-span-2 md:aspect-auto md:h-full" : "md:col-start-1"
-                  }`}
-                >
-                  <Thumb item={item} className="!absolute inset-0" />
-                  <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent ${i === 0 ? "p-4 pt-16" : "p-2 pt-8"}`}>
-                    <h3 className={`text-center text-white font-bold leading-[1.55] line-clamp-2 ${i === 0 ? "text-[22px]" : "text-[14px]"}`}>
-                      {item.title}
-                    </h3>
-                  </div>
-                </Link>
-              ))}
+       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+  <div className="lg:col-span-8 min-w-0">
+    <Heading title="রাজনীতি" slug={CATEGORIES.politics} />
+    <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-2">
+      {c.politics.slice(0, 3).map((item, i) => {
+        const total = Math.min(c.politics.length, 3);
+        const isBig = i === 0;
+
+        // news সংখ্যা অনুযায়ী card-এর অবস্থান
+        let position = "md:col-start-1";
+        if (isBig && total === 3) position = "md:col-start-2 md:row-start-1 md:row-span-2 md:aspect-auto md:h-full";
+        if (isBig && total === 2) position = "md:col-start-2 md:row-start-1";
+        if (isBig && total === 1) position = "md:col-span-2";
+
+        return (
+          <Link
+            key={key(item, i)}
+            href={href(item)}
+            className={`group relative block self-start overflow-hidden aspect-[16/10] ${position}`}
+          >
+            <Thumb item={item} className="!absolute inset-0" />
+            <div className={`absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent ${isBig ? "p-4 pt-16" : "p-2 pt-8"}`}>
+              <h3 className={`text-center text-white font-bold leading-[1.55] line-clamp-2 ${isBig ? "text-[22px]" : "text-[14px]"}`}>
+                {item.title}
+              </h3>
             </div>
-          </div>
-          <div className="lg:col-span-4 min-w-0">
-            <Heading title="আন্তর্জাতিক" slug={CATEGORIES.international} />
-            <SideList news={c.international.slice(0, 4)} />
-          </div>
-        </section>
+          </Link>
+        );
+      })}
+    </div>
+  </div>
+
+  <div className="lg:col-span-4 min-w-0">
+    <Heading title="আন্তর্জাতিক" slug={CATEGORIES.international} />
+    <SideList news={c.international.slice(0, 4)} />
+  </div>
+</section>
       </div>
 
       {/* প্রেসক্লাব + লাইফস্টাইল */}

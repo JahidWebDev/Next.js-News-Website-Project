@@ -2,16 +2,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
-
-export const dynamic = "force-dynamic";
-
-const API = base_api_url.replace(/\/+$/, "");
 import {
   FaFacebookF,
   FaInstagram,
   FaXTwitter,
-  FaShare,
+  FaCamera,
 } from "react-icons/fa6";
+
+export const dynamic = "force-dynamic";
+
+const API = base_api_url.replace(/\/+$/, "");
+
+// কয়টি মূল প্যারাগ্রাফের পরে বিজ্ঞাপন বসবে (বাড়ালে আরও নিচে নামবে)
+const AD_AFTER_PARAGRAPH = 2;
+
 // ================= NEWS URL =================
 const hrefOf = (n) =>
   `/${encodeURIComponent(n.category || "news")}/${encodeURIComponent(
@@ -81,6 +85,13 @@ async function findNews(key, list) {
   return match || null;
 }
 
+// HTML থেকে শুধু লেখা বের করা
+const plainText = (html = "") =>
+  html
+    .replace(/<[^>]*>|&nbsp;/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
 // ================= FACEBOOK / SOCIAL PREVIEW =================
 export async function generateMetadata({ params }) {
   const { category, id } = await params;
@@ -93,11 +104,7 @@ export async function generateMetadata({ params }) {
 
   if (!news) return { title: "Infomail BD" };
 
-  const description = (news.description || "")
-    .replace(/<[^>]*>|&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 150);
+  const description = plainText(news.description || "").slice(0, 150);
   const images = news.image ? [news.image] : [];
 
   return {
@@ -135,15 +142,17 @@ const categoryNames = {
   entertainment: "বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
+  "education-health": "শিক্ষা ও স্বাস্থ্য",
   educationhealth: "শিক্ষা ও স্বাস্থ্য",
   technology: "প্রযুক্তি",
+  tech: "প্রযুক্তি",
   lifestyle: "লাইফস্টাইল",
   opinion: "মতামত",
   religion: "ধর্ম",
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
-  socialmedia: "সোশ্যাল মিডিয়া",
+  "social-media": "সোশ্যাল মিডিয়া",
   capital: "রাজধানী",
   pressclub: "প্রেসক্লাব",
   miscellaneous: "পাঁচমিশালী",
@@ -165,16 +174,21 @@ function formatDate(value) {
 
 const timeOf = (n) => new Date(n.createdAt || n.date || 0).getTime() || 0;
 
-// প্রথম ২টি প্যারাগ্রাফের পরে লেখা ভাগ করা
+// বিজ্ঞাপনের জন্য লেখা ভাগ করা
+// ছবির সূত্র বা ডেস্কের নামের মতো ছোট লাইন প্যারাগ্রাফ হিসেবে গোনা হবে না
 function splitDescription(html = "") {
-  const parts = html.split("</p>");
+  const parts = html.split(/(?<=<\/p>)/i);
+  let count = 0;
 
-  if (parts.length <= 3) return [html, ""];
+  for (let i = 0; i < parts.length; i++) {
+    if (plainText(parts[i]).length > 80) count++;
 
-  return [
-    parts.slice(0, 2).join("</p>") + "</p>",
-    parts.slice(2).join("</p>"),
-  ];
+    if (count === AD_AFTER_PARAGRAPH) {
+      return [parts.slice(0, i + 1).join(""), parts.slice(i + 1).join("")];
+    }
+  }
+
+  return [html, ""];
 }
 
 // ================= SMALL COMPONENTS =================
@@ -318,28 +332,28 @@ export default async function NewsDetails({ params }) {
 
   const [firstPart, restPart] = splitDescription(news.description || "");
 
-  // share link (live domain)
+  // share link (live domain), নিচে একবারই encode হবে
   const shareUrl = encodeURIComponent(
     `https://infomailbd.com/${category}/${id}`
   );
+
   const shareLinks = [
-  {
-    name: "Facebook",
-    icon: <FaFacebookF />,
-    href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`,
-  },
-  {
-    name: "Instagram",
-    icon: <FaInstagram />,
-    href: "https://www.instagram.com/",
-  },
-  {
-    name: "X",
-    icon: <FaXTwitter />,
-    href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(news.title)}`,
-  },
- 
-];
+    {
+      name: "Facebook",
+      icon: <FaFacebookF />,
+      href: `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`,
+    },
+    {
+      name: "Instagram",
+      icon: <FaInstagram />,
+      href: "https://www.instagram.com/",
+    },
+    {
+      name: "X",
+      icon: <FaXTwitter />,
+      href: `https://twitter.com/intent/tweet?url=${shareUrl}&text=${encodeURIComponent(news.title)}`,
+    },
+  ];
 
   return (
     <main className="mb-10 bg-white text-gray-900">
@@ -359,49 +373,79 @@ export default async function NewsDetails({ params }) {
             {categoryKey && (
               <Link
                 href={`/news/category/${encodeURIComponent(categoryKey)}`}
-                className="mb-3 inline-flex items-center border-l-4 border-red-600 bg-red-50 px-3 py-1 text-base font-bold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
+                className="mb-3 inline-flex items-center border-l-4 border-red-600 bg-red-50 px-3 py-1 text-lg font-bold text-red-700 transition-colors hover:bg-red-600 hover:text-white"
               >
                 {categoryName}
               </Link>
             )}
 
-            <h1 className="text-2xl font-bold leading-snug md:text-[32px] md:leading-[1.5]">
+            <h1 className="text-[26px] font-bold leading-snug md:text-[36px] md:leading-[1.55]">
               {news.title}
             </h1>
 
-            <div className="mt-4 flex items-center justify-between border-b border-gray-200 pb-3">
-              <p className="text-sm text-gray-600">
-                আপডেট:{" "}
-                {formatDate(news.updatedAt || news.date || news.createdAt)}
-              </p>
+            {/* ===== BYLINE, DATE, SHARE ===== */}
+            <div className="mt-4 mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-gray-200 pb-3">
+              <div>
+                {(news.reporter || news.location) && (
+                  <div className="mb-3">
+                    <span className="mb-3 block h-1.5 w-8 bg-gray-300" />
+                    <p className="flex flex-wrap items-baseline gap-2">
+                      {news.reporter && (
+                        <span className="text-[15px] font-bold text-gray-900">
+                          {news.reporter}
+                        </span>
+                      )}
+                      {news.location && (
+                        <span className="text-[13px] text-gray-500">
+                          {news.location}
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                )}
 
-             <div className="flex items-center gap-2">
-  {shareLinks.map((item) => (
-    <a
-      key={item.name}
-      href={item.href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={item.name}
-      title={item.name}
-      className="w-7 h-7 rounded-full bg-[#333] text-white flex items-center justify-center text-[11px] hover:bg-[#BB131A] transition"
-    >
-      {item.icon}
-    </a>
-  ))}
-</div>
+                <p className="text-[13px] text-gray-600">
+                  আপডেট:{" "}
+                  {formatDate(news.updatedAt || news.date || news.createdAt)}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2">
+                {shareLinks.map((item) => (
+                  <a
+                    key={item.name}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.name}
+                    title={item.name}
+                    className="w-7 h-7 rounded-full bg-[#333] text-white flex items-center justify-center text-[11px] hover:bg-[#BB131A] transition"
+                  >
+                    {item.icon}
+                  </a>
+                ))}
+              </div>
             </div>
 
             {/* ===== NEWS IMAGE & CONTENT ===== */}
-            <div className="mx-auto max-w-[700px] pt-6">
+            <div>
               {news.image && (
-                <figure>
-                  {/* ছবি নিজের আসল অনুপাতে বসবে: কাটবে না, চ্যাপ্টা হবে না */}
-                  <img src={news.image} alt={news.title} className="block h-auto w-full" />
+                <figure className="border-b border-gray-200 pb-4">
+                  {/* ছবি পুরো চওড়ায়, আসল অনুপাতে */}
+                  <img
+                    src={news.image}
+                    alt={news.title}
+                    className="block h-auto w-full"
+                  />
 
-                  {news.imageSource && (
-                    <figcaption className="mt-2 text-right text-sm text-gray-600">
-                      ছবি: {news.imageSource}
+                  {/* ===== IMAGE CAPTION ===== */}
+                  {(news.imageCaption || news.imageSource) && (
+                    <figcaption className="flex items-center gap-2 border-b border-l-2 border-b-gray-200 border-l-orange-400 bg-gray-50 px-3 py-2.5 text-sm italic text-gray-500">
+                      <FaCamera className="shrink-0" aria-hidden="true" />
+                      <span>
+                        {news.imageCaption}
+                        {news.imageSource && ` © ${news.imageSource}`}
+                      </span>
                     </figcaption>
                   )}
                 </figure>
@@ -478,11 +522,11 @@ export default async function NewsDetails({ params }) {
         </div>
 
         {/* ===== BOTTOM ADVERTISEMENT ===== */}
-       <div className="mt-8 border-y border-gray-200 py-2">
-  <div className="flex h-[120px] items-center justify-center bg-gray-50 text-xs text-gray-400 md:h-[200px]">
-    বিজ্ঞাপন
-  </div>
-</div>
+        <div className="mt-8 border-y border-gray-200 py-2">
+          <div className="flex h-[120px] items-center justify-center bg-gray-50 text-xs text-gray-400 md:h-[200px]">
+            বিজ্ঞাপন
+          </div>
+        </div>
       </div>
     </main>
   );

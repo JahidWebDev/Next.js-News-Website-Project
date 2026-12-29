@@ -34,7 +34,7 @@ const socialLinks = [
     name: "X",
     href: "https://x.com/InfomailBD",
     Icon: FaXTwitter,
-    className: "bg-white text-black",
+    className: "bg-black text-white",
   },
 ];
 
