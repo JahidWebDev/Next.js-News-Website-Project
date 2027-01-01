@@ -15,10 +15,10 @@ const CATEGORIES = {
   economy: "economy",
   development: "development",
   literature: "culture",
-  educationHealth: "education-health",
+  educationHealth: "educationhealth",
   politics: "politics",
   international: "international",
-  pressclub: "pressclub",
+  organization: "organization",
   lifestyle: "lifestyle",
 };
 
@@ -555,7 +555,7 @@ const HomePage = async () => {
 
           <div className="lg:col-span-5">
             <Heading
-              title="বিনোদন"
+              title="সংস্কৃতি ও বিনোদন"
               slug={CATEGORIES.entertainment}
             />
 
@@ -657,22 +657,22 @@ const HomePage = async () => {
           </div>
         </section>
 
-        {/* রাজনীতি + আন্তর্জাতিক */}
+        {/* শিক্ষা ও স্বাস্থ্য + আন্তর্জাতিক */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
 
           <div className="lg:col-span-8 min-w-0">
 
             <Heading
-              title="রাজনীতি"
-              slug={CATEGORIES.politics}
-            />
+            title="শিক্ষা ও স্বাস্থ্য"
+            slug={CATEGORIES.educationHealth}
+          />
 
             <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-2">
 
-              {filteredCategories.politics.slice(0, 3).map((item, i) => {
+              {filteredCategories.educationHealth.slice(0, 3).map((item, i) => {
 
                 const total = Math.min(
-                  filteredCategories.politics.length,
+                  filteredCategories.educationHealth.length,
                   3
                 );
 
@@ -750,12 +750,12 @@ const HomePage = async () => {
           <div className="flex flex-col lg:col-span-6">
 
             <Heading
-              title="প্রেসক্লাব"
-              slug={CATEGORIES.pressclub}
+              title="সংগঠন"
+              slug={CATEGORIES.organization}
             />
 
             <RowList
-              news={filteredCategories.pressclub}
+              news={filteredCategories.organization}
             />
 
           </div>
@@ -777,14 +777,14 @@ const HomePage = async () => {
       </div>
 
       {/* উন্নয়ন ও সংগঠন + শিল্প-সাহিত্য */}
-      <div className="bg-[#eef8f7] pt-6">
+      <div className="bg-[#eef8f7] pt-6 pb-6">
 
         <div className="max-w-[1400px] mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8">
 
           <div className="flex flex-col lg:col-span-6">
 
             <Heading
-              title="উন্নয়ন ও সংগঠন"
+              title="উন্নয়ন"
               slug={CATEGORIES.development}
             />
 
@@ -812,25 +812,6 @@ const HomePage = async () => {
 
       <div className="max-w-[1400px] mx-auto px-4">
 
-        {/* শিক্ষা ও স্বাস্থ্য */}
-        <section>
-
-          <Heading
-            title="শিক্ষা ও স্বাস্থ্য"
-            slug={CATEGORIES.educationHealth}
-          />
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-            {filteredCategories.educationHealth.slice(0, 8).map((item, i) => (
-              <ExcerptCard
-                key={key(item, i)}
-                item={item}
-              />
-            ))}
-
-          </div>
-        </section>
 
         {/* আরও খবর */}
         <section className="mt-8 mb-16">
