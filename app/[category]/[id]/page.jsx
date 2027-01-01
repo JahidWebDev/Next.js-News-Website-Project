@@ -139,7 +139,7 @@ const categoryNames = {
   culture: "শিল্প সংস্কৃতি",
   business: "বাণিজ্য",
   sports: "খেলা",
-  entertainment: "বিনোদন",
+  entertainment: "সংস্কৃতি ও বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
   "education-health": "শিক্ষা ও স্বাস্থ্য",
@@ -154,7 +154,7 @@ const categoryNames = {
   jobs: "চাকরি",
   "social-media": "সোশ্যাল মিডিয়া",
   capital: "রাজধানী",
-  pressclub: "প্রেসক্লাব",
+  organization: "সংগঠন",
   miscellaneous: "পাঁচমিশালী",
 };
 
@@ -221,14 +221,12 @@ function SideItem({ item }) {
       href={hrefOf(item)}
       className="group flex items-center gap-3 border-b border-gray-200 py-4"
     >
-      <div className="relative h-[94px] w-[128px] shrink-0 bg-gray-100 xl:h-[141px] xl:w-[193px]">
+      <div className="w-[128px] shrink-0 xl:w-[193px]">
         {item.image && (
-          <Image
+          <img
             src={item.image}
             alt={item.title || "News"}
-            fill
-            sizes="193px"
-            className="object-fill"
+            className="block h-auto w-full"
           />
         )}
       </div>
@@ -260,14 +258,12 @@ function SideCard({ item }) {
         {item.title}
       </h3>
 
-      <div className="relative ml-auto mt-2 h-[70px] w-[105px] bg-gray-100">
+      <div className="ml-auto mt-2 w-[105px]">
         {item.image && (
-          <Image
+          <img
             src={item.image}
             alt={item.title || "News"}
-            fill
-            sizes="105px"
-            className="object-fill"
+            className="block h-auto w-full"
           />
         )}
       </div>

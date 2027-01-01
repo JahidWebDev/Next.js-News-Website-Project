@@ -17,7 +17,7 @@ const categoryNames = {
   culture: "শিল্প সংস্কৃতি",
   business: "বাণিজ্য",
   sports: "খেলা",
-  entertainment: "বিনোদন",
+  entertainment: "সংস্কৃতি ও বিনোদন",
   education: "শিক্ষা",
   educationhealth: "শিক্ষা ও স্বাস্থ্য",
   health: "স্বাস্থ্য",
@@ -28,7 +28,7 @@ const categoryNames = {
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
-  pressclub: "প্রেসক্লাব",
+  organization: "সংগঠন",
   socialmedia: "সোশ্যাল মিডিয়া",
   miscellaneous: "পাঁচমিশালী",
 };
@@ -81,15 +81,16 @@ function AdBox({ position, className = "" }) {
     <img
       src={ad.image.startsWith("http") ? ad.image : `${base_api_url}/${ad.image}`}
       alt={ad.title}
-      className="block h-full w-full object-fill"
+      className="block h-auto w-full"
     />
   );
 
+  // ad থাকলে box-এর height ছবি অনুযায়ী হবে
   return (
-    <div className={`flex items-center justify-center overflow-hidden border border-gray-400 text-sm text-gray-400 ${className}`}>
+    <div className={`flex items-center justify-center overflow-hidden border border-gray-400 text-sm text-gray-400 ${className} ${ad ? "!aspect-auto" : ""}`}>
       {!ad && "বিজ্ঞাপন"}
       {ad && /^https?:\/\//.test(ad.link) ? (
-        <a href={ad.link} target="_blank" rel="noopener noreferrer sponsored" className="block h-full w-full">
+        <a href={ad.link} target="_blank" rel="noopener noreferrer sponsored" className="block w-full">
           {image}
         </a>
       ) : (
@@ -99,10 +100,11 @@ function AdBox({ position, className = "" }) {
   );
 }
 
-function Thumb({ item, className = "" }) {
+// ছবি থাকলে আসল অনুপাতে, না থাকলে fallback অনুপাতের ধূসর box
+function Thumb({ item, fallback = "" }) {
   return (
-    <div className={`overflow-hidden bg-gray-100 ${className}`}>
-      {item.image && <img src={item.image} alt={item.title} className="block h-full w-full object-fill" />}
+    <div className={`bg-gray-100 ${item.image ? "" : fallback}`}>
+      {item.image && <img src={item.image} alt={item.title} className="block h-auto w-full" />}
     </div>
   );
 }
@@ -166,7 +168,7 @@ const NewsByCategory = ({ category }) => {
             href={href(lead)}
             className="group grid min-w-0 flex-1 items-center gap-4 md:grid-cols-[minmax(0,600px)_1fr] lg:border-r lg:border-gray-300 lg:pr-5"
           >
-            <Thumb item={lead} className="aspect-[378/235]" />
+            <Thumb item={lead} fallback="aspect-[378/235]" />
             <div>
               <h2 className="text-[26px] font-bold leading-[34px] group-hover:text-[#e11d25]">{lead.title}</h2>
               <p className="mt-3 line-clamp-4 text-[13px] leading-5 text-gray-800">
@@ -191,7 +193,7 @@ const NewsByCategory = ({ category }) => {
                   href={href(item)}
                   className="group relative after:absolute after:-right-3 after:inset-y-0 after:hidden after:w-px after:bg-gray-300 lg:after:block lg:[&:nth-child(4n)]:after:hidden"
                 >
-                  <Thumb item={item} className="aspect-[7/4]" />
+                  <Thumb item={item} fallback="aspect-[7/4]" />
                   <h3 className="mt-3 text-xl font-bold leading-7 group-hover:text-[#e11d25]">{item.title}</h3>
                   <p className="mt-2 line-clamp-4 text-xs leading-4 text-gray-600">
                     {excerpt(item.description, 220)}
