@@ -26,7 +26,7 @@ const CATEGORIES = {
 async function getNews(path) {
   try {
     const res = await fetch(`${base_api_url}${path}`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) return [];
@@ -46,7 +46,7 @@ async function getNews(path) {
 async function getFeaturedNews() {
   try {
     const res = await fetch(`${base_api_url}/api/news/featured`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
 
     if (!res.ok) return null;
@@ -83,7 +83,7 @@ async function getAd(position) {
   try {
     const res = await fetch(
       `${base_api_url}/api/ads?position=${position}`,
-      { cache: "no-store" }
+      { next: { revalidate: 60 } }
     );
 
     if (!res.ok) return null;
