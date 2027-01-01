@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { base_api_url } from "@/config/config";
 import AdBox from "@/components/News/AdBox";
@@ -130,7 +131,7 @@ const categoryNames = {
   culture: "শিল্প সংস্কৃতি",
   business: "বাণিজ্য",
   sports: "খেলা",
-  entertainment: "সংস্কৃতি ও বিনোদন",
+  entertainment: "বিনোদন",
   education: "শিক্ষা",
   health: "স্বাস্থ্য",
   "education-health": "শিক্ষা ও স্বাস্থ্য",
@@ -142,7 +143,7 @@ const categoryNames = {
   crime: "অপরাধ",
   law: "আইন-আদালত",
   jobs: "চাকরি",
-  organization: "সংগঠন",
+  pressclub: "প্রেসক্লাব",
   "social-media": "সোশ্যাল মিডিয়া",
   miscellaneous: "পাঁচমিশালী",
 };
@@ -205,13 +206,14 @@ function SideItem({ item }) {
       href={hrefOf(item)}
       className="group flex items-center gap-3 border-b border-gray-200 py-4"
     >
-      {/* width একই, height ছবি অনুযায়ী */}
-      <div className="w-[128px] shrink-0 xl:w-[193px]">
+      <div className="relative h-[94px] w-[128px] shrink-0 bg-gray-100 xl:h-[141px] xl:w-[193px]">
         {item.image && (
-          <img
+          <Image
             src={item.image}
             alt={item.title || "News"}
-            className="block h-auto w-full"
+            fill
+            sizes="193px"
+            className="object-fill"
           />
         )}
       </div>
@@ -243,12 +245,14 @@ function SideCard({ item }) {
         {item.title}
       </h3>
 
-      <div className="ml-auto mt-2 w-[105px]">
+      <div className="relative ml-auto mt-2 h-[70px] w-[105px] bg-gray-100">
         {item.image && (
-          <img
+          <Image
             src={item.image}
             alt={item.title || "News"}
-            className="block h-auto w-full"
+            fill
+            sizes="105px"
+            className="object-fill"
           />
         )}
       </div>
@@ -406,27 +410,27 @@ export default async function NewsDetails({ params }) {
 
             {/* ===== NEWS IMAGE & CONTENT ===== */}
             <div className="mx-auto max-w-[700px] pt-6">
-              {news.image && (
-                <figure className="border-b border-gray-200 pb-4">
-                  {/* ছবি পুরো চওড়ায়, আসল অনুপাতে */}
-                  <img
-                    src={news.image}
-                    alt={news.title}
-                    className="block h-auto w-full"
-                  />
+             {news.image && (
+ <figure className="border-b border-gray-200 pb-4">
+  {/* ছবি পুরো চওড়ায়, আসল অনুপাতে */}
+  <img
+    src={news.image}
+    alt={news.title}
+    className="block h-auto w-full"
+  />
 
-                  {/* ===== IMAGE CAPTION ===== */}
-                  {(news.imageCaption || news.imageSource) && (
-                    <figcaption className="flex items-center gap-2 border-b border-l-2 border-b-gray-200 border-l-orange-400 bg-gray-50 px-3 py-2.5 text-sm italic text-gray-500">
-                      <FaCamera className="shrink-0" aria-hidden="true" />
-                      <span>
-                        {news.imageCaption}
-                        {news.imageSource && ` © ${news.imageSource}`}
-                      </span>
-                    </figcaption>
-                  )}
-                </figure>
-              )}
+  {/* ===== IMAGE CAPTION ===== */}
+  {(news.imageCaption || news.imageSource) && (
+    <figcaption className="flex items-center gap-2 border-b border-l-2 border-b-gray-200 border-l-orange-400 bg-gray-50 px-3 py-2.5 text-sm italic text-gray-500">
+      <FaCamera className="shrink-0" aria-hidden="true" />
+      <span>
+        {news.imageCaption}
+        {news.imageSource && ` © ${news.imageSource}`}
+      </span>
+    </figcaption>
+  )}
+</figure>
+)}
 
               {/* First Part */}
               <div
